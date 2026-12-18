@@ -8,7 +8,7 @@ partial class BrushModel
 
 	private const float TurbAlwaysDrawn = -1f;
 
-	private void AddTurbPolygon( List<MapVertex> vertices, List<int> indices, int subModel, in Bsp.Face face, Bsp.TexInfo texInfo )
+	private void AddTurbPolygon( List<MapVertex> vertices, List<int> indices, int subModel, int faceIndex, in Bsp.Face face, Bsp.TexInfo texInfo )
 	{
 		var plane = _file.Planes[face.PlaneNum];
 		var normal = face.Side == 0 ? plane.Normal : -plane.Normal;
@@ -29,7 +29,8 @@ partial class BrushModel
 					Position = position,
 					Normal = normal,
 					TexCoord = new Vector2( Vector3.Dot( position, texInfo.S ), Vector3.Dot( position, texInfo.T ) ),
-					LightmapCoord = test
+					LightmapCoord = test,
+					BlockAndSurface = new Color32( 0, 0, (byte)faceIndex, (byte)(faceIndex >> 8) )
 				} );
 			}
 

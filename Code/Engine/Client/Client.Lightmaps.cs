@@ -82,11 +82,11 @@ partial class Client
 		return new Vector2( s, t ) * 0.00048828125f;
 	}
 
-	private Color32 LightmapBlock( int surface )
+	private Color32 BlockAndSurface( int surface )
 	{
 		var page = _lightmapSurfaces[surface].Page;
 
-		return new Color32( (byte)(page % LightmapColumns), (byte)(page / LightmapColumns), 0 );
+		return new Color32( (byte)(page % LightmapColumns), (byte)(page / LightmapColumns), (byte)surface, (byte)(surface >> 8) );
 	}
 
 	private static int AllocBlock( List<int[]> allocated, int width, int height, out int x, out int y )

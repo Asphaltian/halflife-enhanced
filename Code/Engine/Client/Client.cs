@@ -135,6 +135,8 @@ public sealed partial class Client : GameObjectSystem<Client>, ISceneStartup
 		_dynamicLightTexture?.Dispose();
 		_dynamicLightTexture = null;
 
+		ClearSurfaceVisibility();
+
 		base.Dispose();
 	}
 
@@ -479,6 +481,7 @@ public sealed partial class Client : GameObjectSystem<Client>, ISceneStartup
 		Scene.RenderAttributes.Set( "WaterSides", WaterSides );
 
 		EmitWater( refParams.ViewOrigin, forward, right, up, FieldOfView, Screen.Width, Screen.Height );
+		AddWorldView();
 
 		PushDlights();
 
@@ -501,6 +504,7 @@ public sealed partial class Client : GameObjectSystem<Client>, ISceneStartup
 		DrawTriangles( 0, camera, refParams.ViewOrigin, forward, right, up, tanHalfX, tanHalfY );
 
 		RenderNextViews( camera, ref refParams, paramOrigin, paramAngles );
+		UpdateSurfaceVisibility();
 
 		DrawTempEntities();
 

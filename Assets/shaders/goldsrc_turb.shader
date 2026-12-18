@@ -18,6 +18,8 @@ float g_flClientTime < Attribute( "ClientTime" ); Default( 0.0 ); >;
 struct VertexInput
 {
 	#include "sbox/common_vertex_input.slangh"
+
+	float4 vBlockAndSurface : COLOR0 < Semantic( Color ); >;
 };
 
 struct PixelInput
@@ -33,6 +35,20 @@ static const float kTurbScale = 256.0 / ( 2.0 * 3.14159265 );
 float g_flWaveHeight < Attribute( "WaveHeight" ); >;
 float g_flTurbMins < Attribute( "TurbMins" ); Default( 0.0 ); >;
 float g_flWaterSides < Attribute( "WaterSides" ); Default( 0.0 ); >;
+
+StructuredBuffer<uint> g_SurfaceVisibility < Attribute( "SurfaceVisibility" ); >;
+float g_flHasSurfaceVisibility < Attribute( "HasSurfaceVisibility" ); Default( 0.0 ); >;
+
+bool SurfaceVisible( float2 surfaceBytes )
+{
+	if ( g_flHasSurfaceVisibility == 0.0 )
+		return true;
+
+	uint2 bytes = (uint2)round( surfaceBytes * 255.0 );
+	uint surface = bytes.x | ( bytes.y << 8 );
+
+	return ( g_SurfaceVisibility[surface >> 5] & ( 1u << ( surface & 31u ) ) ) != 0;
+}
 
 float TurbSin( float value )
 {
@@ -61,6 +77,9 @@ float TurbSin( float value )
 	i = FinalizeVertex( i );
 
 	if ( v.vTexCoord2.y >= 0.0 && !( ( v.vTexCoord2.y > 0.0 || g_flWaterSides != 0.0 ) && g_flTurbMins + 1.0 < v.vTexCoord2.x ) )
+		i.vPositionPs = float4( 2.0, 2.0, 2.0, 1.0 );
+
+	if ( !SurfaceVisible( v.vBlockAndSurface.zw ) )
 		i.vPositionPs = float4( 2.0, 2.0, 2.0, 1.0 );
 
 	return i;

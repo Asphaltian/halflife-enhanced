@@ -21,7 +21,7 @@ struct VertexInput
 {
 	#include "sbox/common_vertex_input.slangh"
 
-	float4 vLightmapBlock : COLOR0 < Semantic( Color ); >;
+	float4 vBlockAndSurface : COLOR0 < Semantic( Color ); >;
 };
 
 struct PixelInput
@@ -34,11 +34,30 @@ struct PixelInput
 #if ( PROGRAM == VFX_PROGRAM_VS )
 #include "sbox/vertex.slangh"
 
+StructuredBuffer<uint> g_SurfaceVisibility < Attribute( "SurfaceVisibility" ); >;
+float g_flHasSurfaceVisibility < Attribute( "HasSurfaceVisibility" ); Default( 0.0 ); >;
+
+bool SurfaceVisible( float2 surfaceBytes )
+{
+	if ( g_flHasSurfaceVisibility == 0.0 )
+		return true;
+
+	uint2 bytes = (uint2)round( surfaceBytes * 255.0 );
+	uint surface = bytes.x | ( bytes.y << 8 );
+
+	return ( g_SurfaceVisibility[surface >> 5] & ( 1u << ( surface & 31u ) ) ) != 0;
+}
+
 [shader( "vertex" )] PixelInput MainVs( VertexInput v )
 {
 	PixelInput i = ProcessVertex( v );
-	i.vLightmapBlock = round( v.vLightmapBlock.xy * 255.0 );
-	return FinalizeVertex( i );
+	i.vLightmapBlock = round( v.vBlockAndSurface.xy * 255.0 );
+	i = FinalizeVertex( i );
+
+	if ( !SurfaceVisible( v.vBlockAndSurface.zw ) )
+		i.vPositionPs = float4( 2.0, 2.0, 2.0, 1.0 );
+
+	return i;
 }
 
 #endif

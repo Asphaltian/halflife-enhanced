@@ -90,7 +90,7 @@ partial class BrushModel( HalfLifeMount host, string path )
 				if ( !turbMeshes.TryGetValue( texInfo.MipTex, out var turbMesh ) )
 					turbMeshes[texInfo.MipTex] = turbMesh = ([], []);
 
-				AddTurbPolygon( turbMesh.Vertices, turbMesh.Indices, index, face, texInfo );
+				AddTurbPolygon( turbMesh.Vertices, turbMesh.Indices, index, faceIndex, face, texInfo );
 				continue;
 			}
 
@@ -108,7 +108,7 @@ partial class BrushModel( HalfLifeMount host, string path )
 			if ( !meshes.TryGetValue( key, out var mesh ) )
 				meshes[key] = mesh = (frames, alternateFrames, [], []);
 
-			AddPolygon( mesh.Vertices, mesh.Indices, face, texInfo, surface );
+			AddPolygon( mesh.Vertices, mesh.Indices, faceIndex, face, texInfo, surface );
 		}
 
 		var builder = Model.Builder.WithName( name );
@@ -185,7 +185,7 @@ partial class BrushModel( HalfLifeMount host, string path )
 		AddPolygonIndices( indices, first, face.NumEdges );
 	}
 
-	private void AddPolygon( List<MapVertex> vertices, List<int> indices, in Bsp.Face face, in Bsp.TexInfo texInfo, in Surface surface )
+	private void AddPolygon( List<MapVertex> vertices, List<int> indices, int faceIndex, in Bsp.Face face, in Bsp.TexInfo texInfo, in Surface surface )
 	{
 		var first = vertices.Count;
 		var plane = _file.Planes[face.PlaneNum];
@@ -204,7 +204,7 @@ partial class BrushModel( HalfLifeMount host, string path )
 				Normal = normal,
 				TexCoord = texel / textureSize,
 				LightmapCoord = surface.GetLightmapCoord( texel ),
-				LightmapBlock = surface.LightmapBlock
+				BlockAndSurface = surface.BlockAndSurface( faceIndex )
 			} );
 		}
 
@@ -434,6 +434,6 @@ partial class BrushModel( HalfLifeMount host, string path )
 		public Vector2 LightmapCoord;
 
 		[VertexLayout.Color]
-		public Color32 LightmapBlock;
+		public Color32 BlockAndSurface;
 	}
 }

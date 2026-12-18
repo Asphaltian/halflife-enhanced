@@ -41,7 +41,7 @@ partial class BrushModel
 			return (texel - TextureMins + block + center) / new Vector2( BlockWidth * LuxelSize, BlockHeight * LuxelSize );
 		}
 
-		public Color32 LightmapBlock => new( (byte)(Page % LightmapColumns), (byte)(Page / LightmapColumns), 0 );
+		public Color32 BlockAndSurface( int face ) => new( (byte)(Page % LightmapColumns), (byte)(Page / LightmapColumns), (byte)face, (byte)(face >> 8) );
 	}
 
 	private Surface[] _surfaces;

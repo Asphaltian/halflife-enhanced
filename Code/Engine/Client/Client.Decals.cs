@@ -58,7 +58,7 @@ partial class Client
 		public Vector2 LightmapCoord;
 
 		[VertexLayout.Color]
-		public Color32 LightmapBlock;
+		public Color32 BlockAndSurface;
 	}
 
 	private sealed class DecalBatch
@@ -722,7 +722,7 @@ partial class Client
 				Normal = normal,
 				TexCoord = new Vector2( s, t ),
 				LightmapCoord = LightmapCoord( surface, position ),
-				LightmapBlock = LightmapBlock( surface )
+				BlockAndSurface = BlockAndSurface( surface )
 			};
 		}
 

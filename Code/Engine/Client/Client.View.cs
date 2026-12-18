@@ -135,6 +135,7 @@ partial class Client
 		{
 			SetFrustum( _nextViewFrustum, refParams.ViewOrigin, forward, right, up, FieldOfView, Math.Max( refParams.ViewportWidth, 1 ), Math.Max( refParams.ViewportHeight, 1 ) );
 			MarkViewLeaves( refParams.ViewOrigin );
+			AddWorldView();
 
 			_drawView = 1;
 

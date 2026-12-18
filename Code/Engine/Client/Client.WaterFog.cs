@@ -301,12 +301,12 @@ partial class Client
 	{
 		var leaf = WorldFile.PointInLeaf( viewOrigin );
 
-		if ( leaf == _viewLeaf )
+		if ( leaf == _viewLeaf && NoVis == 0f )
 			return;
 
 		_viewLeaf = leaf;
 
-		WorldFile.MarkLeaves( WorldFile.LeafPvs( leaf ), _viewNodeFrames, _viewLeafFrames, ++_viewFrameCount );
+		WorldFile.MarkLeaves( WorldFile.LeafPvs( NoVis != 0f ? 0 : leaf ), _viewNodeFrames, _viewLeafFrames, ++_viewFrameCount );
 	}
 
 	public bool BoxInViewPvs( Vector3 mins, Vector3 maxs )

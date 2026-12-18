@@ -531,6 +531,8 @@ partial class Client
 		_viewFrameCount = 0;
 		_viewLeaf = -1;
 
+		ResetSurfaceVisibility();
+
 		buffer.WriteByte( Server.StringCommand );
 		buffer.WriteString( $"spawn {_serverCount} {Common.Munge2( _mapCrc, (-1 - _serverCount) & 0xFF )}" );
 	}
