@@ -49,7 +49,7 @@ partial class Client
 			}
 		}
 
-		_sky = new GameObject( true, "sky" ) { NetworkMode = NetworkMode.Never };
+		_sky = new GameObject( true, "sky" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.DontDestroyOnLoad };
 		_sky.AddComponent<Skybox3D>().SkyboxScene = SceneFile.Load( $"{path}{SceneExtension}" );
 	}
 }

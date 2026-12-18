@@ -520,6 +520,7 @@ partial class Client
 			var renderer = new GameObject( true, "tempent" ).AddComponent<TempEntRenderer>();
 
 			renderer.GameObject.NetworkMode = NetworkMode.Never;
+			renderer.GameObject.Flags |= GameObjectFlags.DontDestroyOnLoad;
 
 			_tempEntityRenderers.Add( renderer );
 		}

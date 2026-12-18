@@ -202,6 +202,8 @@ partial class Client
 			return;
 		}
 
+		_ = ContinueProgressBar( 10 );
+
 		var hash = Hpak.HexConvert( name[CustomizationPrefix.Length..], Resource.Md5Size * 2 );
 
 		byte[] data = null;

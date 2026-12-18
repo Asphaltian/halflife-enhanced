@@ -98,6 +98,11 @@ public sealed class KeyValues( string name )
 		return FindKey( name )?.Value is { } value ? Common.Atoi( value ) : defaultValue;
 	}
 
+	public float GetFloat( string name, float defaultValue = 0f )
+	{
+		return FindKey( name )?.Value is { } value ? Common.Atof( value ) : defaultValue;
+	}
+
 	public static KeyValues LoadFromFile( string fileName )
 	{
 		return Server.LoadMountText( fileName ) is { } text ? LoadFromText( text ) : null;

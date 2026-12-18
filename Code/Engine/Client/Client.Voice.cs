@@ -199,6 +199,7 @@ partial class Client
 			var gameObject = new GameObject( true, "voice tweak" );
 
 			gameObject.NetworkMode = NetworkMode.Never;
+			gameObject.Flags |= GameObjectFlags.DontDestroyOnLoad;
 
 			_voiceTweakTransmitter = gameObject.AddComponent<VoiceTransmitter>();
 		}

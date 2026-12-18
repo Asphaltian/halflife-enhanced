@@ -7,7 +7,7 @@ namespace GoldSrc;
 
 public sealed partial class Server : GameObjectSystem<Server>, IHotloadManaged
 {
-	public const string MountIdent = "hl1";
+	public const string MountIdent = GoldSrcMount.HalfLifeMount.MountIdent;
 	public const string GameDirectory = "valve";
 	public const string PlatformDirectory = "platform";
 	public const string FallbackDirectory = "";
@@ -48,6 +48,14 @@ public sealed partial class Server : GameObjectSystem<Server>, IHotloadManaged
 
 	void IHotloadManaged.Created( IReadOnlyDictionary<string, object> state ) => Host.Hotloaded();
 
+	public override void Dispose()
+	{
+		GameDll?.Shutdown();
+		GameDll = null;
+
+		base.Dispose();
+	}
+
 	public void InitializeGameDll()
 	{
 		Cmd.Execute();
@@ -66,13 +74,6 @@ public sealed partial class Server : GameObjectSystem<Server>, IHotloadManaged
 	public async Task<bool> SpawnServer( string mapName, string startSpot = null )
 	{
 		var modelName = $"maps/{mapName}.bsp";
-
-		var loader = MountUtility.FindLoader( GetMountPath( modelName ) );
-		if ( loader is null || await loader.GetOrCreate() is not byte[] data )
-		{
-			Con.Printf( $"Couldn't spawn server {modelName}\n" );
-			return false;
-		}
 
 		if ( MapChangeConfigFile.Length > 2 )
 		{
@@ -109,6 +110,8 @@ public sealed partial class Server : GameObjectSystem<Server>, IHotloadManaged
 
 		Cvar.SetValue( "skill", Math.Clamp( (int)(Skill + 0.5), 0, 3 ) );
 
+		await Client.ContinueProgressBar( 2 );
+
 		if ( MaxClients == 1 )
 			Cvar.SetValue( "sv_clienttrace", 1f );
 
@@ -124,7 +127,20 @@ public sealed partial class Server : GameObjectSystem<Server>, IHotloadManaged
 		_modelName = modelName;
 		Name = mapName;
 		Time = 1.0;
+
+		await Client.ContinueProgressBar( 3 );
+
+		var loader = MountUtility.FindLoader( GetMountPath( modelName ) );
+		if ( loader is null || await loader.GetOrCreate() is not byte[] data )
+		{
+			Con.Printf( $"Couldn't spawn server {modelName}\n" );
+			return false;
+		}
+
 		WorldModel = new Bsp.File( data );
+
+		await Client.ContinueProgressBar( 4 );
+		await Client.ContinueProgressBar( 6 );
 
 		_worldMapCrc = 0;
 
@@ -281,13 +297,19 @@ public sealed partial class Server : GameObjectSystem<Server>, IHotloadManaged
 		return unchecked((int)crc);
 	}
 
-	public void ActivateServer( bool runPhysics )
+	public async Task ActivateServer( bool runPhysics )
 	{
 		SvNewUnit = 0f;
 
+		await Client.ContinueProgressBar( 8 );
+
 		GameDll.ServerActivate( this );
 
+		await Client.ContinueProgressBar( 9 );
+
 		_loading = false;
+
+		await Client.ContinueProgressBar( 10 );
 
 		if ( !runPhysics )
 		{

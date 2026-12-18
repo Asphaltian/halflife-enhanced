@@ -2,6 +2,7 @@
   "Title": "Half-Life Enhanced",
   "Type": "game",
   "Org": "asphaltian",
+  "OrgTitle": null,
   "Ident": "hl1",
   "Schema": 1,
   "IncludeSourceFiles": false,
@@ -10,9 +11,7 @@
   "PackageReferences": [],
   "EditorReferences": null,
   "Mounts": [
-    "hl1",
-    "bshift",
-    "opfor"
+    "halflife"
   ],
   "IsStandaloneOnly": false,
   "AI": {
@@ -32,6 +31,7 @@
     "LeaderboardType": "None",
     "CsProjName": "",
     "StartupScene": "scenes/game.scene",
+    "MenuScene": "scenes/menu.scene",
     "RecommendedMinPlayers": 1,
     "RecommendedMaxPlayers": 32,
     "Coop": false,

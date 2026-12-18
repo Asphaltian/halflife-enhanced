@@ -120,7 +120,7 @@ partial class ClientEntity
 
 	private static ClientRagdoll CreateRagdoll( Sandbox.Model model, Studio.File header, Transform world, in EntityState state, Transform[] previous, Transform[] current, float boneTime, Vector3 force, int forceBone, bool player )
 	{
-		var gameObject = new GameObject( true, "ragdoll" ) { NetworkMode = NetworkMode.Never, WorldTransform = world };
+		var gameObject = new GameObject( true, "ragdoll" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.DontDestroyOnLoad, WorldTransform = world };
 		var renderer = gameObject.AddComponent<SkinnedModelRenderer>();
 
 		renderer.Model = model;

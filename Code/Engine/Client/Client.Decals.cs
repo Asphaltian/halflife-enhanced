@@ -65,8 +65,6 @@ partial class Client
 	{
 		public Mesh Mesh;
 		public Sandbox.Model Model;
-		public int VertexCapacity;
-		public int IndexCapacity;
 		public List<DecalVertex[]> Parts;
 		public BBox Bounds;
 	}
@@ -510,17 +508,7 @@ partial class Client
 
 			ordinals[texture] = ordinal + 1;
 
-			if ( !decalObject.Batches.TryGetValue( (texture, ordinal), out var batch ) )
-			{
-				batch = new DecalBatch { Mesh = new Mesh( GetDecalMaterial( texture ) ), VertexCapacity = vertices.Count, IndexCapacity = indices.Count, Parts = parts };
-
-				batch.Mesh.CreateVertexBuffer( vertices.Count, vertices );
-				batch.Mesh.CreateIndexBuffer( indices.Count, indices );
-				batch.Model = Sandbox.Model.Builder.AddMesh( batch.Mesh ).Create();
-
-				decalObject.Batches[(texture, ordinal)] = batch;
-			}
-			else if ( SameDecalParts( batch.Parts, parts ) )
+			if ( decalObject.Batches.TryGetValue( (texture, ordinal), out var batch ) && SameDecalParts( batch.Parts, parts ) )
 			{
 				bounds = empty ? batch.Bounds : bounds.AddBBox( batch.Bounds );
 				empty = false;
@@ -529,27 +517,14 @@ partial class Client
 
 				continue;
 			}
-			else
-			{
-				batch.Parts = parts;
 
-				if ( vertices.Count > batch.VertexCapacity )
-				{
-					batch.VertexCapacity = Math.Max( vertices.Count, batch.VertexCapacity * 2 );
-					batch.Mesh.SetVertexBufferSize( batch.VertexCapacity );
-				}
+			batch = new DecalBatch { Mesh = new Mesh( GetDecalMaterial( texture ) ), Parts = parts };
 
-				if ( indices.Count > batch.IndexCapacity )
-				{
-					batch.IndexCapacity = Math.Max( indices.Count, batch.IndexCapacity * 2 );
-					batch.Mesh.SetIndexBufferSize( batch.IndexCapacity );
-				}
+			batch.Mesh.CreateVertexBuffer( vertices.Count, vertices );
+			batch.Mesh.CreateIndexBuffer( indices.Count, indices );
+			batch.Model = Sandbox.Model.Builder.AddMesh( batch.Mesh ).Create();
 
-				batch.Mesh.SetVertexBufferData( vertices );
-				batch.Mesh.SetIndexBufferData( indices );
-				batch.Mesh.SetVertexRange( 0, vertices.Count );
-				batch.Mesh.SetIndexRange( 0, indices.Count );
-			}
+			decalObject.Batches[(texture, ordinal)] = batch;
 
 			var meshBounds = new BBox( vertices[0].Position, vertices[0].Position );
 

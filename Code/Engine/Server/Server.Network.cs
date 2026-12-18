@@ -43,6 +43,7 @@ partial class Server
 			var gameObject = new GameObject( true, "server network" );
 
 			gameObject.NetworkMode = NetworkMode.Never;
+			gameObject.Flags |= GameObjectFlags.DontDestroyOnLoad;
 
 			_network = gameObject.AddComponent<ServerNetwork>();
 		}

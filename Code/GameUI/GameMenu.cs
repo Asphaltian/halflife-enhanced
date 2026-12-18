@@ -314,6 +314,8 @@ public sealed class GameMenu : Menu
 		if ( changing )
 			_reopen = true;
 
+		var platformMenu = Game.IsOnMenu && !Application.IsEditor && !Application.IsStandalone;
+
 		foreach ( var child in Children )
 		{
 			if ( child is not GameMenuItem { UserData: { } data } item )
@@ -330,6 +332,8 @@ public sealed class GameMenu : Menu
 			else if ( inGame && !multiplayer && data.GetInt( "notsingle" ) != 0 )
 				visible = false;
 			else if ( SteamLaunch && data.GetInt( "notsteam" ) != 0 )
+				visible = false;
+			else if ( platformMenu && string.Equals( data.GetString( "command", null ), "Quit", System.StringComparison.OrdinalIgnoreCase ) )
 				visible = false;
 
 			item.HelpText?.SetVisible( !inGame && visible );

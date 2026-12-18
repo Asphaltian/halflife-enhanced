@@ -1,22 +1,9 @@
-HEADER
-{
-	Description = "Copies the frame as it stands";
-}
+#include "sbox/pass.slangh"
 
-MODES
-{
-	Default();
-	Forward();
-}
+Mode( Default );
+Mode( Forward );
 
-FEATURES
-{
-}
-
-COMMON
-{
-	#include "postprocess/shared.hlsl"
-}
+#include "sbox/post/shared.slangh"
 
 struct VertexInput
 {
@@ -28,36 +15,24 @@ struct PixelInput
 {
 	float2 uv : TEXCOORD0;
 
-	#if ( PROGRAM == VFX_PROGRAM_VS )
-		float4 vPositionPs : SV_Position;
-	#endif
-
-	#if ( PROGRAM == VFX_PROGRAM_PS )
-		float4 vPositionSs : SV_Position;
-	#endif
+	float4 vPositionSs : SV_Position;
 };
 
-VS
+[shader( "vertex" )] PixelInput MainVs( VertexInput i )
 {
-	PixelInput MainVs( VertexInput i )
-	{
-		PixelInput o;
+	PixelInput o;
 
-		o.vPositionPs = float4( i.vPositionOs.xy, 0.0f, 1.0f );
-		o.uv = i.vTexCoord;
+	o.vPositionSs = float4( i.vPositionOs.xy, 0.0f, 1.0f );
+	o.uv = i.vTexCoord;
 
-		return o;
-	}
+	return o;
 }
 
-PS
+#include "sbox/post/common.slangh"
+
+Texture2D g_tColorBuffer < Attribute( "ColorBuffer" ); >;
+
+[shader( "pixel" )] float4 MainPs( PixelInput i ) : SV_Target0
 {
-	#include "postprocess/common.hlsl"
-
-	Texture2D g_tColorBuffer < Attribute( "ColorBuffer" ); >;
-
-	float4 MainPs( PixelInput i ) : SV_Target0
-	{
-		return float4( g_tColorBuffer.Load( int3( i.vPositionSs.xy - g_vViewportOffset, 0 ) ).rgb, 1.0 );
-	}
+	return float4( g_tColorBuffer.Load( int3( i.vPositionSs.xy - g_vViewportOffset, 0 ) ).rgb, 1.0 );
 }

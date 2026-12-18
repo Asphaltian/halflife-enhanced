@@ -27,7 +27,9 @@ public sealed class Input( Vgui vgui )
 
 	public (int X, int Y) CursorPos => (_cursorX, _cursorY);
 
-	public void SetCursorPos( int x, int y ) => Mouse.Position = new Vector2( x, y );
+	public Vector2 ScreenOrigin { get; set; }
+
+	public void SetCursorPos( int x, int y ) => Mouse.Position = ScreenOrigin + new Vector2( x, y );
 
 	public bool IsMouseDown( MouseCode code ) => _mouseDown[(int)code];
 

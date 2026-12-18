@@ -19,6 +19,7 @@ partial class ClientEntity
 
 	private readonly PositionHistory[] _positionHistory = new PositionHistory[HistoryMax];
 	private readonly BoneOutput _weaponBoneOutput = new();
+	private readonly TranslucentMaterials _weaponTranslucentMaterials = new();
 	private readonly Vector3[] _weaponAttachments = new Vector3[4];
 
 	private int _currentPosition;
@@ -484,6 +485,7 @@ partial class ClientEntity
 			var gameObject = new GameObject( true, "weapon model" );
 
 			gameObject.NetworkMode = NetworkMode.Never;
+			gameObject.Flags |= GameObjectFlags.DontDestroyOnLoad;
 			gameObject.SetParent( GameObject, false );
 
 			_weaponRenderer = gameObject.AddComponent<SkinnedModelRenderer>();
@@ -513,6 +515,7 @@ partial class ClientEntity
 			_weaponRenderer.MaterialGroup = $"Skin {CurState.Skin}";
 
 		_weaponRenderer.Attributes.SetCombo( "D_RENDER_MODE", (int)RenderMode );
+		_weaponTranslucentMaterials.Apply( _weaponRenderer, TranslucentMaterials.IsTranslucent( RenderMode ) );
 		_weaponRenderer.Attributes.Set( "Blend", _renderer.Attributes.GetFloat( "Blend" ) );
 		_weaponRenderer.Attributes.Set( "RenderColor", new Vector3( CurState.RenderColorR, CurState.RenderColorG, CurState.RenderColorB ) );
 

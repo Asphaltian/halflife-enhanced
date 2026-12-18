@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Sandbox.Rendering;
 
@@ -18,6 +19,13 @@ partial class Client
 	private int _frameCount;
 	private int _loadingGrabFrame;
 	private TaskCompletionSource _loadingPresented;
+	private List<(int Frame, TaskCompletionSource Updated)> _screenUpdates = [];
+
+	private static bool _disconnectError;
+	private static string _disconnectReason = "";
+	private static string _extendedDisconnectReason = "";
+
+	private bool SinglePlayer => Server.Get( Scene ) is { Active: true } server ? server.MaxClients == 1 : _maxClients == 1;
 
 	public void BeginLoadingPlaque()
 	{
@@ -36,7 +44,10 @@ partial class Client
 			DrawLoading();
 		}
 
-		_gameUi?.LoadingStarted( "transition" );
+		_ = StartProgressBar( "Connecting", 12 );
+		_ = SetProgressBarStatusText( "#GameUI_EstablishingConnection" );
+
+		_gameUi?.LoadingStarted( "transition", "" );
 	}
 
 	public Task LoadingPlaquePresented()
@@ -62,22 +73,96 @@ partial class Client
 
 	public void EndLoadingPlaque()
 	{
-		if ( !_drawLoading )
-			return;
+		if ( _drawLoading )
+		{
+			_drawLoading = false;
 
-		_drawLoading = false;
+			ReleaseLoadingGrab();
 
-		ReleaseLoadingGrab();
+			if ( InLevel )
+				ReleaseLoadingFrame();
+			else
+				_holdLoadingFrame = true;
+		}
 
-		if ( InLevel )
-			ReleaseLoadingFrame();
-		else
-			_holdLoadingFrame = true;
-
-		_gameUi?.LoadingFinished();
-
-		HideGameUi();
+		_gameUi?.LoadingFinished( "transition", "" );
 	}
+
+	public Task UpdateScreenPresented()
+	{
+		var updated = new TaskCompletionSource();
+
+		_screenUpdates.Add( (_frameCount, updated) );
+
+		return updated.Task;
+	}
+
+	private void ScreenUpdatesPresented()
+	{
+		for ( var i = _screenUpdates.Count - 1; i >= 0; i-- )
+		{
+			var (frame, updated) = _screenUpdates[i];
+
+			if ( _frameCount < frame + 2 )
+				continue;
+
+			_screenUpdates.RemoveAt( i );
+
+			updated.SetResult();
+		}
+	}
+
+	public static Task StartProgressBar( string progressType, int progressSteps )
+	{
+		if ( Current is not { } client || client.SinglePlayer )
+			return Task.CompletedTask;
+
+		client.ActivateGameUi();
+
+		if ( client._gameUi is null )
+			return Task.CompletedTask;
+
+		client._gameUi.StartProgressBar( progressType, progressSteps );
+
+		return client.UpdateScreenPresented();
+	}
+
+	public static Task ContinueProgressBar( int progressPoint )
+	{
+		if ( Current is not { _gameUi: { } gameUi } client || !gameUi.ContinueProgressBar( progressPoint ) )
+			return Task.CompletedTask;
+
+		return client.UpdateScreenPresented();
+	}
+
+	public static Task SetProgressBarStatusText( string statusText )
+	{
+		if ( Current is not { _gameUi: { } gameUi } client || !gameUi.SetProgressBarStatusText( statusText ) )
+			return Task.CompletedTask;
+
+		return client.UpdateScreenPresented();
+	}
+
+	private void StopProgressBar()
+	{
+		if ( _state == ClientState.Active )
+			HideGameUi();
+		else
+			ActivateGameUi();
+
+		_gameUi?.StopProgressBar( _disconnectError, _disconnectReason, _extendedDisconnectReason );
+
+		ClearDisconnectReason();
+	}
+
+	private static void ClearDisconnectReason()
+	{
+		_disconnectError = false;
+		_disconnectReason = "";
+		_extendedDisconnectReason = "";
+	}
+
+	public void LoadingStarted( string resourceType, string resourceName ) => _gameUi?.LoadingStarted( resourceType, resourceName );
 
 	private void ReleaseLoadingFrame()
 	{

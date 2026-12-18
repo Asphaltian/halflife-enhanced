@@ -38,6 +38,7 @@ public sealed partial class ClientEntity : Component
 	private readonly Vector3[] _attachments = new Vector3[4];
 	private readonly BoneOutput _boneOutput = new();
 	private readonly SpriteNextView _spriteNextView = new();
+	private readonly TranslucentMaterials _translucentMaterials = new();
 
 	private LatchedVars _latched = new() { PrevController = new byte[4] };
 	private ModelRenderer _renderer;
@@ -356,9 +357,10 @@ public sealed partial class ClientEntity : Component
 		if ( _renderer is null )
 			return;
 
-		var blend = RenderMode == RenderMode.Normal ? 255 : FxBlend();
+		var listed = (Index == 0 && !ClientOwned) || Visible;
+		var blend = !listed || RenderMode == RenderMode.Normal ? 255 : FxBlend();
 
-		var enabled = ((Index == 0 && !ClientOwned) || Visible) && (ModelIndex != 0 || Model is not null) && blend > 0 && model is not null;
+		var enabled = listed && (ModelIndex != 0 || Model is not null) && blend > 0 && model is not null;
 
 		if ( sprite is null || !enabled )
 		{
@@ -380,6 +382,8 @@ public sealed partial class ClientEntity : Component
 
 		if ( sprite is not null )
 		{
+			_translucentMaterials.Apply( _renderer, false );
+
 			var spriteState = SpriteDrawState();
 
 			_spriteNextView.Draw( client, sprite, spriteState, blend * 0.003921569f );
@@ -419,13 +423,15 @@ public sealed partial class ClientEntity : Component
 		else if ( studio is not null )
 			drawn = StudioDrawModel( studio, (SkinnedModelRenderer)_renderer );
 
+		var translucent = TranslucentMaterials.IsTranslucent( RenderMode );
+
+		_translucentMaterials.Apply( _renderer, translucent );
+
 		if ( _renderer.SceneObject is not { } sceneObject )
 			return;
 
 		if ( studio is not null )
 			sceneObject.RenderingEnabled = drawn;
-
-		var translucent = RenderMode is RenderMode.TransColor or RenderMode.TransTexture or RenderMode.Glow or RenderMode.TransAdd;
 
 		sceneObject.Flags.IsTranslucent = translucent;
 		sceneObject.Flags.IsOpaque = !translucent;
@@ -546,16 +552,16 @@ public sealed partial class ClientEntity : Component
 				blend = (int)(renderAmt + (0x40 * Math.Sin( (time * 8) + offset )));
 				break;
 			case RenderFx.FadeSlow:
-				blend = renderAmt > 0 ? renderAmt - 1 : 0;
+				blend = CurState.RenderAmt = renderAmt > 0 ? renderAmt - 1 : 0;
 				break;
 			case RenderFx.FadeFast:
-				blend = renderAmt > 3 ? renderAmt - 4 : 0;
+				blend = CurState.RenderAmt = renderAmt > 3 ? renderAmt - 4 : 0;
 				break;
 			case RenderFx.SolidSlow:
-				blend = renderAmt < 255 ? renderAmt + 1 : 255;
+				blend = CurState.RenderAmt = renderAmt < 255 ? renderAmt + 1 : 255;
 				break;
 			case RenderFx.SolidFast:
-				blend = renderAmt < 252 ? renderAmt + 4 : 255;
+				blend = CurState.RenderAmt = renderAmt < 252 ? renderAmt + 4 : 255;
 				break;
 			case RenderFx.StrobeSlow:
 				blend = (int)(20 * Math.Sin( (time * 4) + offset )) < 0 ? 0 : renderAmt;
@@ -588,6 +594,7 @@ public sealed partial class ClientEntity : Component
 						return 0;
 				}
 
+				CurState.RenderAmt = 180;
 				blend = distance > 100f ? (int)((1.0 - ((double)(distance - 100f) * 0.0025)) * 180.0) : 180;
 				blend += Server.RandomLong( -32, 31 );
 				break;

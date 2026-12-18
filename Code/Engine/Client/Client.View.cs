@@ -108,6 +108,7 @@ partial class Client
 			var gameObject = new GameObject( true, "next view" );
 
 			gameObject.NetworkMode = NetworkMode.Never;
+			gameObject.Flags |= GameObjectFlags.DontDestroyOnLoad;
 
 			_nextViewCamera = gameObject.AddComponent<CameraComponent>();
 			_nextViewCamera.IsMainCamera = false;

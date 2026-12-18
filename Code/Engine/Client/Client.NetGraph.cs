@@ -29,8 +29,7 @@ partial class Client
 	[ConVar( "graphheight", ConVarFlags.Saved )]
 	private static float GraphHeight { get; set; } = 64f;
 
-	[ConVar( "cl_showfps", ConVarFlags.Saved )]
-	private static float ShowFps { get; set; }
+	public static float ShowFps { get; set; }
 
 	private struct NetGraphPacket
 	{

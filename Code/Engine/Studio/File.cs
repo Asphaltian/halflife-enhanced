@@ -102,13 +102,21 @@ public sealed class File
 		return 0;
 	}
 
+	public void ReleaseSampler()
+	{
+		if ( _sampler.IsValid() )
+			_sampler.GameObject.Destroy();
+
+		_sampler = null;
+	}
+
 	public void Sample( in SequenceDesc sequence, int blend, float frame, Vector3[] positions, Rotation[] rotations )
 	{
 		if ( !_sampler.IsValid() )
 		{
 			var gameObject = new GameObject( true, SamplerName )
 			{
-				Flags = GameObjectFlags.NotSaved | GameObjectFlags.Hidden,
+				Flags = GameObjectFlags.NotSaved | GameObjectFlags.Hidden | GameObjectFlags.DontDestroyOnLoad,
 				NetworkMode = NetworkMode.Never
 			};
 

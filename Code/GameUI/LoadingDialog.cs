@@ -1,0 +1,151 @@
+using System;
+
+namespace GoldSrc.GameUI;
+
+public sealed class LoadingDialog : Frame
+{
+	private readonly ProgressBar _progress;
+	private readonly Label _infoLabel;
+	private readonly Button _cancelButton;
+
+	private int _rangeMin;
+	private int _rangeMax;
+
+	public LoadingDialog( Vgui vgui, Panel parent ) : base( vgui, parent, "LoadingDialog" )
+	{
+		SetHdProportional( true );
+		SetSize( Scaled( 416 ), Scaled( 100 ) );
+		SetTitle( "#GameUI_Loading" );
+
+		_progress = new ProgressBar( vgui, this, "Progress" );
+		var progress2 = new ProgressBar( vgui, this, "Progress2" );
+		_infoLabel = new Label( vgui, this, "InfoLabel", "" );
+		_cancelButton = new Button( vgui, this, "CancelButton", "#GameUI_Cancel" );
+		_ = new Label( vgui, this, "TimeRemainingLabel", "" );
+
+		_cancelButton.SetCommand( "Cancel" );
+
+		_infoLabel.SetBounds( Scaled( 20 ), Scaled( 32 ), Scaled( 392 ), Scaled( 24 ) );
+		_progress.SetBounds( Scaled( 20 ), Scaled( 64 ), Scaled( 300 ), Scaled( 24 ) );
+		_cancelButton.SetBounds( Scaled( 330 ), Scaled( 64 ), Scaled( 72 ), Scaled( 24 ) );
+
+		_infoLabel.SetTextColorState( ColorState.Dull );
+
+		SetCloseButtonVisible( false );
+		SetSizeable( false );
+		SetMoveable( false );
+
+		progress2.SetVisible( false );
+
+		LoadControlSettings( "Resource/LoadingDialog.res" );
+	}
+
+	public void Open()
+	{
+		SetTitle( "#GameUI_Loading" );
+
+		Vgui.Surface.RestrictPaintToSinglePanel( this );
+
+		Activate();
+
+		_progress.SetVisible( true );
+
+		if ( !ModInfo.IsSinglePlayerOnly && !ModInfo.GameName.Equals( "Opposing Force", StringComparison.OrdinalIgnoreCase ) )
+			_infoLabel.SetVisible( true );
+
+		_infoLabel.SetText( "" );
+
+		_cancelButton.SetText( "#GameUI_Cancel" );
+		_cancelButton.SetCommand( "Cancel" );
+	}
+
+	public void SetProgressRange( int min, int max )
+	{
+		_rangeMin = min;
+		_rangeMax = max;
+	}
+
+	public void SetProgressPoint( int progressPoint )
+	{
+		_progress.SetProgress( (float)progressPoint / (float)(_rangeMax - _rangeMin) );
+	}
+
+	public void SetStatusText( string statusText ) => _infoLabel.SetText( statusText );
+
+	public void DisplayGenericError( string failureReason, string extendedReason )
+	{
+		SetupControlSettingsForErrorDisplay( "Resource/LoadingDialogError.res" );
+
+		if ( string.IsNullOrEmpty( extendedReason ) )
+		{
+			_infoLabel.SetText( failureReason );
+			return;
+		}
+
+		var extended = Vgui.Localize( extendedReason );
+		var reason = Vgui.Localize( failureReason );
+
+		_infoLabel.SetText( reason.Replace( "%s1", extended ) );
+	}
+
+	private void SetupControlSettingsForErrorDisplay( string settingsFile )
+	{
+		SetTitle( "#GameUI_Disconnected" );
+
+		LoadControlSettings( settingsFile );
+
+		Vgui.Surface.RestrictPaintToSinglePanel( this );
+
+		Activate();
+
+		_progress.SetVisible( false );
+		_infoLabel.SetVisible( true );
+
+		_cancelButton.SetText( "#GameUI_Close" );
+		_cancelButton.SetCommand( "Close" );
+
+		_infoLabel.SetText( "" );
+
+		_cancelButton.RequestFocus();
+	}
+
+	public override void OnCommand( string command )
+	{
+		if ( command.Equals( "Cancel", StringComparison.OrdinalIgnoreCase ) )
+		{
+			Client.ClientCmd( "disconnect" );
+
+			Close();
+			return;
+		}
+
+		base.OnCommand( command );
+	}
+
+	public override void OnKeyCodePressed( KeyCode code )
+	{
+		if ( code == KeyCode.Escape )
+		{
+			OnCommand( "Cancel" );
+			return;
+		}
+
+		base.OnKeyCodePressed( code );
+	}
+
+	public override void PerformLayout()
+	{
+		MoveToCenterOfScreen();
+
+		base.PerformLayout();
+	}
+
+	public override void Close()
+	{
+		Vgui.Surface.RestrictPaintToSinglePanel( null );
+
+		base.Close();
+
+		MarkForDeletion();
+	}
+}

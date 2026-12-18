@@ -534,6 +534,7 @@ partial class Host
 			["sensitivity"] = CvarArchive,
 			["hostname"] = 0,
 			["voice_loopback"] = 0,
+			["cl_showfps"] = CvarArchive,
 			["sv_password"] = CvarServer,
 			["password"] = CvarUserInfo
 		};

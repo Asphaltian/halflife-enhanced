@@ -32,7 +32,7 @@ public enum HudDrawMode
 	StretchNearest
 }
 
-public readonly record struct HudDraw( HudDrawMode Mode, Texture Texture, int X, int Y, int Width, int Height, int Left, int Top, Color32 Color, SpriteRect? Scissor );
+public readonly record struct HudDraw( HudDrawMode Mode, Texture Texture, int X, int Y, int Width, int Height, int Left, int Top, Color32 Color, SpriteRect? Scissor, Vector4? Source = null, bool Nearest = false );
 
 partial class Client
 {
@@ -44,6 +44,7 @@ partial class Client
 		public SpriteModel Model;
 		public Texture[] Textures;
 		public int FrameCount;
+		public bool Nearest;
 	}
 
 	[ConVar( "crosshair", ConVarFlags.Saved )]
@@ -86,7 +87,7 @@ partial class Client
 				throw new InvalidOperationException( $"cannot allocate more than {MaxHudSprites} HUD sprites\n" );
 
 			index = _hudSprites.Count;
-			_hudSprites.Add( new HudSprite { Name = name } );
+			_hudSprites.Add( new HudSprite { Name = name, Nearest = _filterMax == GlNearest } );
 		}
 
 		var sprite = _hudSprites[index];
@@ -158,6 +159,7 @@ partial class Client
 		var height = frameHeight;
 		var left = 0;
 		var top = 0;
+		var source = new Vector4( 0f, 0f, frameWidth, frameHeight );
 
 		if ( rect is { } r && r.Left < r.Right && r.Top < r.Bottom )
 		{
@@ -172,12 +174,13 @@ partial class Client
 				top = clipTop;
 				width = clipRight - clipLeft;
 				height = clipBottom - clipTop;
+				source = new Vector4( clipLeft + 0.5f, clipTop + 0.5f, clipRight - 0.5f, clipBottom - 0.5f );
 			}
 		}
 
 		sprite.Textures[frame] ??= Texture.Load( $"{Server.GetMountPath( sprite.Name )}/{frame}.vtex" );
 
-		_hudDraws.Add( new HudDraw( mode, sprite.Textures[frame], x, y, width, height, left, top, _hudSpriteColor, _hudScissor ) );
+		_hudDraws.Add( new HudDraw( mode, sprite.Textures[frame], x, y, width, height, left, top, _hudSpriteColor, _hudScissor, source, sprite.Nearest ) );
 	}
 
 	public void SpriteEnableScissor( int x, int y, int width, int height )

@@ -54,6 +54,7 @@ partial class Client
 		var gameObject = new GameObject( true, $"entity {index}" );
 
 		gameObject.NetworkMode = NetworkMode.Never;
+		gameObject.Flags |= GameObjectFlags.DontDestroyOnLoad;
 
 		var entity = gameObject.AddComponent<ClientEntity>();
 
@@ -67,6 +68,7 @@ partial class Client
 		var gameObject = new GameObject( true, name );
 
 		gameObject.NetworkMode = NetworkMode.Never;
+		gameObject.Flags |= GameObjectFlags.DontDestroyOnLoad;
 
 		var entity = gameObject.AddComponent<ClientEntity>();
 
@@ -344,6 +346,9 @@ partial class Client
 
 	private void ParseBaseline( MessageReader message )
 	{
+		_ = ContinueProgressBar( 11 );
+		_ = SetProgressBarStatusText( "#GameUI_ParseBaseline" );
+
 		var time = _messageTime;
 
 		message.StartBitReading();

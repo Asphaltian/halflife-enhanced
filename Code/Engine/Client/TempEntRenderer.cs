@@ -7,6 +7,7 @@ public sealed class TempEntRenderer : Component
 	private readonly BoneOutput _boneOutput = new();
 	private readonly Vector3[] _attachments = new Vector3[4];
 	private readonly SpriteNextView _spriteNextView = new();
+	private readonly TranslucentMaterials _translucentMaterials = new();
 
 	private ModelRenderer _renderer;
 	private Model _model;
@@ -63,7 +64,7 @@ public sealed class TempEntRenderer : Component
 
 		_renderer.Attributes.SetCombo( "D_RENDER_MODE", (int)temp.RenderMode );
 
-		var translucent = temp.RenderMode is RenderMode.TransColor or RenderMode.TransTexture or RenderMode.Glow or RenderMode.TransAdd;
+		var translucent = TranslucentMaterials.IsTranslucent( temp.RenderMode );
 		var drawn = true;
 
 		if ( model is SpriteModel sprite )
@@ -89,6 +90,8 @@ public sealed class TempEntRenderer : Component
 		{
 			drawn = DrawStudio( client, studio.File, temp, blend );
 		}
+
+		_translucentMaterials.Apply( _renderer, translucent && model is not SpriteModel );
 
 		if ( _renderer.SceneObject is not { } sceneObject )
 			return;

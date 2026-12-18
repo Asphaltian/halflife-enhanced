@@ -47,7 +47,7 @@ partial class Client
 		if ( Texture.Find( $"{path}/irradianceprobes.vtex" ) is { } probes )
 			_lightVolume = CreateLightVolume( irradiance, probes );
 
-		_lightVolumeObject = new GameObject( true, "light volume" ) { NetworkMode = NetworkMode.Never };
+		_lightVolumeObject = new GameObject( true, "light volume" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.DontDestroyOnLoad };
 
 		var volume = _lightVolumeObject.AddComponent<IndirectLightVolume>();
 

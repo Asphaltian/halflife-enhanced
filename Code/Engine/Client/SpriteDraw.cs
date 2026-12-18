@@ -31,6 +31,7 @@ public sealed class SpriteNextView
 			var gameObject = new GameObject( true, "sprite next view" );
 
 			gameObject.NetworkMode = NetworkMode.Never;
+			gameObject.Flags |= GameObjectFlags.DontDestroyOnLoad;
 			gameObject.Tags.Add( Client.NextViewTag );
 
 			_renderer = gameObject.AddComponent<ModelRenderer>();

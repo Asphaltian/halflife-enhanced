@@ -16,7 +16,7 @@ partial class Client
 	private const float FlashlightLadderDist = 40f;
 
 	[ConVar( "r_newflashlight", ConVarFlags.Saved )]
-	public static float NewFlashlight { get; set; }
+	public static float NewFlashlight { get; set; } = 1f;
 
 	private SceneSpotLight _flashlight;
 	private float _flashlightDistMod = 1f;
@@ -78,18 +78,21 @@ partial class Client
 
 		origin -= direction * _flashlightDistMod;
 
-		_flashlight ??= new SceneSpotLight( Scene.SceneWorld, origin, Color.White )
+		if ( !_flashlight.IsValid() )
 		{
-			Radius = FlashlightFar,
-			ConeInner = FlashlightFov * 0.5f,
-			ConeOuter = FlashlightFov * 0.5f,
-			ConstantAttenuation = 0f,
-			LinearAttenuation = FlashlightLinearAttenuation,
-			QuadraticAttenuation = 0f,
-			FallOff = 1f,
-			ShadowsEnabled = true,
-			LightCookie = Texture.Load( FlashlightCookie )
-		};
+			_flashlight = new SceneSpotLight( Scene.SceneWorld, origin, Color.White )
+			{
+				Radius = FlashlightFar,
+				ConeInner = FlashlightFov * 0.5f,
+				ConeOuter = FlashlightFov * 0.5f,
+				ConstantAttenuation = 0f,
+				LinearAttenuation = FlashlightLinearAttenuation,
+				QuadraticAttenuation = 0f,
+				FallOff = 1f,
+				ShadowsEnabled = true,
+				LightCookie = Texture.Load( FlashlightCookie )
+			};
+		}
 
 		_flashlight.Position = origin;
 		_flashlight.Rotation = Rotation.LookAt( direction, up );

@@ -31,6 +31,7 @@ partial class Client
 	private const int MaxClientServerInfoLength = 511;
 	private const int MaxLightStyleLength = 63;
 	private const int MaxDescriptionNameLength = 255;
+	private const int MaxDisconnectReasonLength = 255;
 	private const int MaxDecalNameLength = 15;
 	private const int DropCommandCount = 3;
 	private const float ForcedLightGamma = 1.8f;
@@ -96,8 +97,15 @@ partial class Client
 
 	private void CheckClientState()
 	{
-		if ( _state is ClientState.Connected or ClientState.Uninitialized && _signon == SignOns )
-			_state = ClientState.Active;
+		if ( _state is not (ClientState.Connected or ClientState.Uninitialized) || _signon != SignOns )
+			return;
+
+		_state = ClientState.Active;
+
+		ClearDisconnectReason();
+		StopProgressBar();
+
+		GameUiConnectToServer();
 	}
 
 	private void CheckForResend()
@@ -113,10 +121,15 @@ partial class Client
 			if ( !Networking.IsClient )
 				return;
 
+			_ = StartProgressBar( "Connecting", 12 );
+			_ = SetProgressBarStatusText( "#GameUI_EstablishingConnection" );
+
 			_state = ClientState.Connecting;
 			_spectator = false;
 			_connectTime = ConnectTimeReset;
 			_connectRetry = 0;
+
+			_disconnectError = false;
 		}
 
 		if ( _state != ClientState.Connecting )
@@ -148,6 +161,8 @@ partial class Client
 
 		_connectRetry++;
 
+		_ = ContinueProgressBar( 1 );
+
 		Net.SendConnectPacket( UserInfoString() );
 	}
 
@@ -159,6 +174,8 @@ partial class Client
 		switch ( packet[0] )
 		{
 			case Server.ConnectionAccept:
+				_ = ContinueProgressBar( 2 );
+
 				if ( _state == ClientState.Connected )
 				{
 					if ( !_demoPlayback )
@@ -200,11 +217,19 @@ partial class Client
 	public void Connect()
 	{
 		Disconnect();
+
+		_ = StartProgressBar( "Connecting", 12 );
+		_ = SetProgressBarStatusText( "#GameUI_EstablishingConnection" );
+
+		_disconnectError = false;
+
 		ConnectLocal();
 	}
 
 	private void ConnectLocal()
 	{
+		_ = ContinueProgressBar( 1 );
+
 		ClearMessageStats();
 
 		_state = ClientState.Connecting;
@@ -217,6 +242,8 @@ partial class Client
 		slot.Netchan.Send = _netchan.Incoming.Enqueue;
 
 		Con.DPrintf( "Connection accepted.\n" );
+
+		_ = ContinueProgressBar( 2 );
 
 		ConnectionAccepted();
 	}
@@ -314,6 +341,8 @@ partial class Client
 		}
 
 		_gameUi?.DisconnectFromServer();
+
+		StopProgressBar();
 	}
 
 	public void ClearMemory()
@@ -349,8 +378,19 @@ partial class Client
 
 	private static void ExplainDisconnection( bool print, string text )
 	{
-		if ( print && !text.StartsWith( '#' ) )
-			Con.Printf( $"{text}\n" );
+		_disconnectReason = text.Length > MaxDisconnectReasonLength ? text[..MaxDisconnectReasonLength] : text;
+		_disconnectError = true;
+
+		if ( print && !_disconnectReason.StartsWith( '#' ) )
+			Con.Printf( $"{_disconnectReason}\n" );
+	}
+
+	private static void ExtendedExplainDisconnection( bool print, string text )
+	{
+		_extendedDisconnectReason = text.Length > MaxDisconnectReasonLength ? text[..MaxDisconnectReasonLength] : text;
+
+		if ( print && !_extendedDisconnectReason.StartsWith( '#' ) )
+			Con.Printf( $"{_extendedDisconnectReason}\n" );
 	}
 
 	private static void ForceCvars( bool multiplayer )
@@ -379,6 +419,9 @@ partial class Client
 		Hpak.CheckSize( "custom" );
 
 		Con.DPrintf( "Serverinfo packet received.\n" );
+
+		_ = ContinueProgressBar( 3 );
+		_ = SetProgressBarStatusText( "#GameUI_ParseServerInfo" );
 
 		ClearState();
 
@@ -446,6 +489,9 @@ partial class Client
 
 		_levelName = levelName.Length > MaxLevelNameLength ? levelName[..MaxLevelNameLength] : levelName;
 
+		if ( _maxClients > 1 )
+			LoadingStarted( "level", Common.FileBase( _levelName ) );
+
 		while ( true )
 		{
 			var value = message.ReadByte();
@@ -469,6 +515,9 @@ partial class Client
 
 	private void CheckCrcs( string levelName )
 	{
+		_ = ContinueProgressBar( 4 );
+		_ = SetProgressBarStatusText( "#GameUI_CheckCRCs" );
+
 		if ( Server.Get( Scene ) is not { Active: true } )
 		{
 			var map = Server.LoadMountFile( levelName );
@@ -614,9 +663,7 @@ partial class Client
 			case 2:
 				EndLoadingPlaque();
 
-				_gameUi?.RunFrame( ScreenWidth, ScreenHeight, true, MaxClients > 1 );
-
-				GameUiConnectToServer();
+				_gameUi?.LoadingFinished( "level", Common.FileBase( _levelName ) );
 				break;
 		}
 	}
@@ -764,6 +811,8 @@ partial class Client
 
 	private void SendResourceListBlock( MessageReader message )
 	{
+		_ = ContinueProgressBar( 6 );
+
 		if ( _state is ClientState.Dedicated or ClientState.Disconnected )
 		{
 			Con.Printf( "custom resource list not valid -- not connected\n" );

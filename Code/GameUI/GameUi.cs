@@ -12,6 +12,8 @@ public sealed class GameUi
 
 	private GameServerItem _connectedServer;
 
+	private LoadingDialog _loadingDialog;
+
 	public Vgui Vgui { get; } = new();
 
 	public Taskbar Taskbar { get; }
@@ -115,14 +117,72 @@ public sealed class GameUi
 			Taskbar.OnCommand( command );
 	}
 
-	public void LoadingStarted( string resourceType )
+	public void LoadingStarted( string resourceType, string resourceName )
 	{
 		_staticPanel.SetBackgroundRenderState( resourceType.Equals( "transition", System.StringComparison.OrdinalIgnoreCase ) ? BackgroundState.Transition : BackgroundState.Loading );
 	}
 
-	public void LoadingFinished()
+	public void LoadingFinished( string resourceType, string resourceName )
 	{
 		_staticPanel.SetBackgroundRenderState( BackgroundState.Menu );
+
+		Client.Current?.HideGameUi();
+	}
+
+	private LoadingDialog CurrentLoadingDialog => _loadingDialog is { Deleted: false } ? _loadingDialog : null;
+
+	public void StartProgressBar( string progressType, int progressSteps )
+	{
+		if ( CurrentLoadingDialog is null )
+			_loadingDialog = new LoadingDialog( Vgui, _staticPanel );
+
+		_staticPanel.SetBackgroundRenderState( BackgroundState.Loading );
+
+		_loadingDialog.SetProgressRange( 0, progressSteps );
+		_loadingDialog.SetProgressPoint( 0 );
+		_loadingDialog.Open();
+	}
+
+	public bool ContinueProgressBar( int progressPoint )
+	{
+		if ( CurrentLoadingDialog is not { } dialog )
+			return false;
+
+		dialog.SetProgressPoint( progressPoint );
+
+		return true;
+	}
+
+	public void StopProgressBar( bool error, string failureReason, string extendedReason )
+	{
+		if ( CurrentLoadingDialog is null && error )
+			_loadingDialog = new LoadingDialog( Vgui, _staticPanel );
+
+		if ( CurrentLoadingDialog is not { } dialog )
+			return;
+
+		if ( !error )
+		{
+			dialog.Close();
+
+			_loadingDialog = null;
+		}
+		else
+		{
+			dialog.DisplayGenericError( failureReason, extendedReason );
+		}
+
+		_staticPanel.SetBackgroundRenderState( BackgroundState.Menu );
+	}
+
+	public bool SetProgressBarStatusText( string statusText )
+	{
+		if ( CurrentLoadingDialog is not { } dialog )
+			return false;
+
+		dialog.SetStatusText( statusText );
+
+		return true;
 	}
 
 	public void RunFrame( int screenWide, int screenTall, bool levelLoaded, bool multiplayer )
@@ -144,9 +204,10 @@ public sealed class GameUi
 		Vgui.RunFrame();
 	}
 
-	public void Frame( int screenWide, int screenTall, bool levelLoaded, bool multiplayer, Vector2 cursor )
+	public void Frame( int screenWide, int screenTall, Vector2 screenOrigin, bool levelLoaded, bool multiplayer, Vector2 cursor )
 	{
-		Vgui.Input.InternalCursorMoved( (int)cursor.x, (int)cursor.y );
+		Vgui.Input.ScreenOrigin = screenOrigin;
+		Vgui.Input.InternalCursorMoved( (int)(cursor.x - screenOrigin.x), (int)(cursor.y - screenOrigin.y) );
 
 		RunFrame( screenWide, screenTall, levelLoaded, multiplayer );
 

@@ -1,22 +1,9 @@
-HEADER
-{
-	Description = "Clears every sample that was not rendered in gamma space";
-}
+#include "sbox/pass.slangh"
 
-MODES
-{
-	Default();
-	Forward();
-}
+Mode( Default );
+Mode( Forward );
 
-FEATURES
-{
-}
-
-COMMON
-{
-	#include "postprocess/shared.hlsl"
-}
+#include "sbox/post/shared.slangh"
 
 struct VertexInput
 {
@@ -28,40 +15,28 @@ struct PixelInput
 {
 	float2 uv : TEXCOORD0;
 
-	#if ( PROGRAM == VFX_PROGRAM_VS )
-		float4 vPositionPs : SV_Position;
-	#endif
-
-	#if ( PROGRAM == VFX_PROGRAM_PS )
-		float4 vPositionSs : SV_Position;
-	#endif
+	float4 vPositionSs : SV_Position;
 };
 
-VS
+[shader( "vertex" )] PixelInput MainVs( VertexInput i )
 {
-	PixelInput MainVs( VertexInput i )
-	{
-		PixelInput o;
+	PixelInput o;
 
-		o.vPositionPs = float4( i.vPositionOs.xy, 0.0f, 1.0f );
-		o.uv = i.vTexCoord;
+	o.vPositionSs = float4( i.vPositionOs.xy, 0.0f, 1.0f );
+	o.uv = i.vTexCoord;
 
-		return o;
-	}
+	return o;
 }
 
-PS
+#include "sbox/post/common.slangh"
+
+RenderState( BlendEnable, true );
+RenderState( SrcBlend, ZERO );
+RenderState( DstBlend, INV_DEST_ALPHA );
+RenderState( SrcBlendAlpha, ZERO );
+RenderState( DstBlendAlpha, ONE );
+
+[shader( "pixel" )] float4 MainPs( PixelInput i ) : SV_Target0
 {
-	#include "postprocess/common.hlsl"
-
-	RenderState( BlendEnable, true );
-	RenderState( SrcBlend, ZERO );
-	RenderState( DstBlend, INV_DEST_ALPHA );
-	RenderState( SrcBlendAlpha, ZERO );
-	RenderState( DstBlendAlpha, ONE );
-
-	float4 MainPs( PixelInput i ) : SV_Target0
-	{
-		return 0.0;
-	}
+	return 0.0;
 }

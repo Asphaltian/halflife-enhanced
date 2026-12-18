@@ -13,6 +13,7 @@ public sealed class ClientRagdoll : Component
 	private const double TickInterval = 0.015;
 
 	private readonly Vector3[] _attachments = new Vector3[4];
+	private readonly TranslucentMaterials _translucentMaterials = new();
 	private readonly List<(int Bone, Transform Local)> _rootBones = [];
 
 	private SkinnedModelRenderer _renderer;
@@ -226,6 +227,7 @@ public sealed class ClientRagdoll : Component
 
 		attributes.SetCombo( "D_RENDER_MODE", (int)(_fadingOut ? RenderMode.TransTexture : RenderMode.Normal) );
 		attributes.Set( "Blend", _alpha / OpaqueAlpha );
+		_translucentMaterials.Apply( _renderer, _fadingOut );
 		light.Apply( attributes );
 
 		Array.Fill( _attachments, origin );

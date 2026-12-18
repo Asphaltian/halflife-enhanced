@@ -16,6 +16,7 @@
 		var gameObject = new GameObject( true, "hud" );
 
 		gameObject.NetworkMode = NetworkMode.Never;
+		gameObject.Flags |= GameObjectFlags.DontDestroyOnLoad;
 
 		var screen = gameObject.AddComponent<ScreenPanel>();
 

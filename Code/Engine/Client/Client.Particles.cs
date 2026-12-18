@@ -261,7 +261,10 @@ partial class Client
 		_palette ??= Server.LoadMountFile( "gfx/palette.lmp" );
 		_particleTexture ??= CreateParticleTexture();
 
-		var particleMesh = _particleMeshes[_drawView] ??= new DynamicMesh( "particles", MaxParticles * 3, _particleTexture, false, _drawView );
+		if ( _particleMeshes[_drawView] is not { IsValid: true } )
+			_particleMeshes[_drawView] = new DynamicMesh( Scene.SceneWorld, "particles", MaxParticles * 3, _particleTexture, false, _drawView );
+
+		var particleMesh = _particleMeshes[_drawView];
 
 		var particleUp = up * 1.5f;
 		var particleRight = right * 1.5f;
@@ -374,7 +377,10 @@ partial class Client
 
 	private void DrawTracers( Vector3 viewOrigin, Vector3 forward, Vector3 right, Vector3 up, float tanHalfX, float tanHalfY, float frameTime )
 	{
-		var tracerMesh = _tracerMeshes[_drawView] ??= new DynamicMesh( "tracers", MaxParticles * 6, Texture.Load( Server.GetMountPath( "sprites/dot.spr/0.vtex" ) ), true, _drawView );
+		if ( _tracerMeshes[_drawView] is not { IsValid: true } )
+			_tracerMeshes[_drawView] = new DynamicMesh( Scene.SceneWorld, "tracers", MaxParticles * 6, Texture.Load( Server.GetMountPath( "sprites/dot.spr/0.vtex" ) ), true, _drawView );
+
+		var tracerMesh = _tracerMeshes[_drawView];
 
 		if ( _activeTracers is null )
 		{
@@ -544,44 +550,38 @@ partial class Client
 	{
 		public Vertex[] Vertices { get; }
 
-		private readonly Mesh _mesh;
-		private readonly ModelRenderer _renderer;
+		public bool IsValid => _object.IsValid();
 
-		public DynamicMesh( string name, int capacity, Texture texture, bool additive, int view )
+		private readonly SceneDynamicObject _object;
+
+		public DynamicMesh( SceneWorld world, string name, int capacity, Texture texture, bool additive, int view )
 		{
 			Vertices = new Vertex[capacity];
 
 			var material = Material.Create( name, "goldsrc_particle" );
 
+			material.SetFeature( "F_TRANSLUCENT", 1 );
 			material.Set( "Color", texture );
 
-			_mesh = new Mesh( material );
-			_mesh.CreateVertexBuffer<Vertex>( capacity, Vertices.AsSpan() );
-			_mesh.Bounds = new BBox( new Vector3( -65536f ), new Vector3( 65536f ) );
-
-			_renderer = new GameObject( true, name ).AddComponent<ModelRenderer>();
-			_renderer.GameObject.NetworkMode = NetworkMode.Never;
-			_renderer.GameObject.Tags.Add( ViewTag( view ) );
-			_renderer.Model = Sandbox.Model.Builder.AddMesh( _mesh ).Create();
-			_renderer.Attributes.SetCombo( "D_ADDITIVE", additive ? 1 : 0 );
+			_object = new SceneDynamicObject( world ) { Material = material, RenderingEnabled = false };
+			_object.Flags.IsTranslucent = true;
+			_object.Flags.IsOpaque = false;
+			_object.Flags.WantsPrePass = false;
+			_object.Flags.CastShadows = false;
+			_object.Tags.Add( ViewTag( view ) );
+			_object.Attributes.SetCombo( "D_ADDITIVE", additive ? 1 : 0 );
 		}
 
 		public void Update( int count )
 		{
-			_renderer.Enabled = count > 0;
-
-			if ( count == 0 )
+			if ( !_object.IsValid() )
 				return;
 
-			_mesh.SetVertexBufferData( Vertices.AsSpan( 0, count ) );
-			_mesh.SetVertexRange( 0, count );
+			_object.RenderingEnabled = count > 0;
+			_object.Init( Graphics.PrimitiveType.Triangles );
 
-			if ( _renderer.SceneObject is not { } sceneObject )
-				return;
-
-			sceneObject.Flags.IsTranslucent = true;
-			sceneObject.Flags.IsOpaque = false;
-			sceneObject.Flags.WantsPrePass = false;
+			if ( count > 0 )
+				_object.AddVertex( Vertices.AsSpan( 0, count ) );
 		}
 	}
 }

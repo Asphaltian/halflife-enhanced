@@ -11,6 +11,7 @@ public static class Cvar
 	private const string VoiceLoopbackName = "voice_loopback";
 	private const string ServerPasswordName = "sv_password";
 	private const string PasswordName = "password";
+	private const string ShowFpsName = "cl_showfps";
 
 	public static float GetFloat( string name ) => Common.Atof( GetString( name ) );
 
@@ -18,6 +19,7 @@ public static class Cvar
 	{
 		SoundEngine.Volume = Game.Cookies.Get( VolumeName, SoundEngine.Volume );
 		Client.Sensitivity = Game.Cookies.Get( SensitivityName, Client.Sensitivity );
+		Client.ShowFps = Game.Cookies.Get( ShowFpsName, Client.ShowFps );
 	}
 
 	public static bool Exists( string name )
@@ -28,6 +30,7 @@ public static class Cvar
 			|| name.Equals( VoiceLoopbackName, StringComparison.OrdinalIgnoreCase )
 			|| name.Equals( ServerPasswordName, StringComparison.OrdinalIgnoreCase )
 			|| name.Equals( PasswordName, StringComparison.OrdinalIgnoreCase )
+			|| name.Equals( ShowFpsName, StringComparison.OrdinalIgnoreCase )
 			|| ConsoleSystem.GetValue( name ) is not null;
 	}
 
@@ -50,6 +53,9 @@ public static class Cvar
 
 		if ( name.Equals( PasswordName, StringComparison.OrdinalIgnoreCase ) )
 			return Client.Password;
+
+		if ( name.Equals( ShowFpsName, StringComparison.OrdinalIgnoreCase ) )
+			return FormatValue( Client.ShowFps );
 
 		return ConsoleSystem.GetValue( name, "" );
 	}
@@ -93,6 +99,14 @@ public static class Cvar
 		if ( name.Equals( PasswordName, StringComparison.OrdinalIgnoreCase ) )
 		{
 			Client.Password = value;
+			return;
+		}
+
+		if ( name.Equals( ShowFpsName, StringComparison.OrdinalIgnoreCase ) )
+		{
+			Client.ShowFps = Common.Atof( value );
+
+			Game.Cookies.Set( ShowFpsName, Client.ShowFps );
 			return;
 		}
 

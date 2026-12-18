@@ -60,54 +60,63 @@ partial class Server
 
 		_changingLevel = true;
 
-		if ( string.IsNullOrEmpty( startSpot ) )
-			startSpot = null;
+		var loading = Host.BeginLoading();
 
-		var oldLevel = Name;
-
-		if ( Client.Current is { } client )
+		try
 		{
-			client.BeginLoadingPlaque();
+			if ( string.IsNullOrEmpty( startSpot ) )
+				startSpot = null;
 
-			await client.LoadingPlaquePresented();
-		}
+			var oldLevel = Name;
 
-		SaveGamestate();
-		ServerDeactivate();
-		Active = false;
+			if ( Client.Current is { } client )
+			{
+				client.BeginLoadingPlaque();
 
-		Client.Current?.ClearMemory();
+				await client.LoadingPlaquePresented();
+			}
 
-		if ( !await SpawnServer( level, startSpot ) )
-		{
+			SaveGamestate();
+			ServerDeactivate();
+			Active = false;
+
+			Client.Current?.ClearMemory();
+
+			if ( !await SpawnServer( level, startSpot ) )
+			{
+				_changingLevel = false;
+
+				Client.Current?.EndLoadingPlaque();
+
+				throw HostError( $"Host_Changelevel2: Couldn't load map {level}\n" );
+			}
+
+			Globals.SaveData = null;
+
+			if ( !LoadGamestate( level, false ) )
+			{
+				LoadEntities();
+				LoadAdjacentEntities( oldLevel, startSpot );
+				Globals.Time = (float)Time;
+
+				if ( SvNewUnit != 0f )
+					_saveDirectory.Clear();
+			}
+			else
+			{
+				LoadAdjacentEntities( oldLevel, startSpot );
+				Globals.Time = (float)Time;
+			}
+
+			SetLoadGame();
+			await ActivateServer( false );
+
 			_changingLevel = false;
-
-			Client.Current?.EndLoadingPlaque();
-
-			throw HostError( $"Host_Changelevel2: Couldn't load map {level}\n" );
 		}
-
-		Globals.SaveData = null;
-
-		if ( !LoadGamestate( level, false ) )
+		finally
 		{
-			LoadEntities();
-			LoadAdjacentEntities( oldLevel, startSpot );
-			Globals.Time = (float)Time;
-
-			if ( SvNewUnit != 0f )
-				_saveDirectory.Clear();
+			Host.EndLoading( loading );
 		}
-		else
-		{
-			LoadAdjacentEntities( oldLevel, startSpot );
-			Globals.Time = (float)Time;
-		}
-
-		SetLoadGame();
-		ActivateServer( false );
-
-		_changingLevel = false;
 	}
 
 	private SaveRestoreData SaveGamestate()

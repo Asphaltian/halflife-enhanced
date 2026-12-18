@@ -189,6 +189,17 @@ public sealed partial class HalfLifeDll : GameDll
 		Cmd.AddText( "exec skill.cfg\n" );
 	}
 
+	public override void Shutdown()
+	{
+		GameRules = null;
+		LastInflictor = null;
+		LastSpawn = null;
+		_bodyQueueHead = null;
+		SoundEnt.Current = null;
+		WorldGraph.InitGraph();
+		Combat.ClearMultiDamage();
+	}
+
 	public override void RegisterEncoders() => Encoders.Register();
 
 	public override bool GetWeaponData( Edict player, WeaponData[] info )
@@ -329,9 +340,6 @@ public sealed partial class HalfLifeDll : GameDll
 	public override bool AllowLagCompensation() => true;
 
 	public override string GetGameDescription() => GameRules is not null ? GameRules.GetGameDescription() : "Half-Life";
-
-	[ConCmd( "say" )]
-	private static void SayCommand( params string[] arguments ) => Cmd.ForwardToServer( "say", arguments );
 
 	[ConCmd( "say_team" )]
 	private static void SayTeamCommand( params string[] arguments ) => Cmd.ForwardToServer( "say_team", arguments );

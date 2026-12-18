@@ -10,6 +10,12 @@ partial class Client
 		public override void Main()
 		{
 		}
+
+		public void Release()
+		{
+			if ( _instance == this )
+				_instance = null;
+		}
 	}
 
 	private sealed class EngineSurfaceWrap : SurfaceBase

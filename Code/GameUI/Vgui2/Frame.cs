@@ -458,6 +458,8 @@ public class Frame : EditablePanel
 		SetupResizeCursors();
 	}
 
+	public void SetMoveable( bool state ) => _moveable = state;
+
 	public void SetCloseSound( string fileName ) => _closeSound = fileName;
 
 	private void SetupResizeCursors()

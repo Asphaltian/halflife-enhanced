@@ -397,10 +397,10 @@ partial class Client
 
 		var texture = Texture.Load( $"{Server.GetMountPath( sprite.Name )}/{frame}.vtex" );
 
-		if ( !_beamMeshes.TryGetValue( (texture, solid, _drawView), out var mesh ) )
+		if ( !_beamMeshes.TryGetValue( (texture, solid, _drawView), out var mesh ) || !mesh.Mesh.IsValid )
 		{
-			mesh = new BeamMesh( new DynamicMesh( "beams", MaxBeamVertices, texture, !solid, _drawView ), solid );
-			_beamMeshes.Add( (texture, solid, _drawView), mesh );
+			mesh = new BeamMesh( new DynamicMesh( Scene.SceneWorld, "beams", MaxBeamVertices, texture, !solid, _drawView ), solid );
+			_beamMeshes[(texture, solid, _drawView)] = mesh;
 		}
 
 		return mesh;

@@ -2,7 +2,7 @@ using System;
 
 namespace GoldSrc;
 
-public sealed partial class Client : GameObjectSystem<Client>
+public sealed partial class Client : GameObjectSystem<Client>, ISceneStartup
 {
 	private const double MaxFrameRate = 100.0;
 	private const double CommandTime = 1.0 / (MaxFrameRate + 0.5);
@@ -109,6 +109,8 @@ public sealed partial class Client : GameObjectSystem<Client>
 
 		_owner = null;
 
+		Host.ResetLoading();
+
 		if ( _state != ClientState.Dedicated )
 		{
 			CdAudio.Shutdown();
@@ -126,11 +128,23 @@ public sealed partial class Client : GameObjectSystem<Client>
 		ClearLightVolume();
 		ClearSky();
 		ClearRagdolls();
+		ModelCache.Clear();
+		TranslucentMaterials.Clear();
+		_vguiApp?.Release();
 
 		_dynamicLightTexture?.Dispose();
 		_dynamicLightTexture = null;
 
 		base.Dispose();
+	}
+
+	void ISceneStartup.OnHostPreInitialize( SceneFile scene )
+	{
+		if ( _inert || !Game.IsOnMenu )
+			return;
+
+		if ( _state != ClientState.Disconnected || _demoPlayback || Server.Get( Scene ) is { Active: true } )
+			Host.Disconnect();
 	}
 
 	private void Frame()
@@ -147,6 +161,8 @@ public sealed partial class Client : GameObjectSystem<Client>
 		if ( ++_frameCount != _loadingGrabFrame )
 			LoadingFramePresented();
 
+		ScreenUpdatesPresented();
+
 		Keys.Frame();
 		CheckGamma();
 		VoiceFrame( (float)Host.FrameTime );
@@ -158,8 +174,11 @@ public sealed partial class Client : GameObjectSystem<Client>
 			GameUiEscape( LevelName.Length != 0 );
 		}
 
-		Host.Frame();
-		CdAudio.Frame();
+		if ( !Host.Loading )
+		{
+			Host.Frame();
+			CdAudio.Frame();
+		}
 
 		var server = Server.Get( Scene );
 
@@ -179,6 +198,18 @@ public sealed partial class Client : GameObjectSystem<Client>
 			_pmove.PlaySound = ClientPlayerMoveSound;
 			_pmove.TraceTexture = TraceTexture;
 			_clientDll.PlayerMoveInit( _pmove );
+		}
+
+		if ( Host.Loading )
+		{
+			if ( !_drawLoading )
+			{
+				GameUiActive = true;
+
+				GameUiFrame( false );
+			}
+
+			return;
 		}
 
 		if ( _drawLoading && ((!server.Active && !Networking.IsClient) || InLevel) )
@@ -201,6 +232,7 @@ public sealed partial class Client : GameObjectSystem<Client>
 		{
 			_viewModel = new GameObject( true, "viewmodel" ).AddComponent<ViewEntity>();
 			_viewModel.GameObject.NetworkMode = NetworkMode.Never;
+			_viewModel.GameObject.Flags |= GameObjectFlags.DontDestroyOnLoad;
 		}
 
 		_hudCanvas ??= HudCanvas.Create( this );
@@ -483,7 +515,7 @@ public sealed partial class Client : GameObjectSystem<Client>
 		if ( GameUiActive )
 			GameUiFrame( true );
 		else
-			_gameUi?.RunFrame( ScreenWidth, ScreenHeight, true, MaxClients > 1 );
+			_gameUi?.RunFrame( _gameUi.ScreenWide, _gameUi.ScreenTall, true, MaxClients > 1 );
 	}
 
 	private void MenuFrame()
@@ -500,7 +532,7 @@ public sealed partial class Client : GameObjectSystem<Client>
 
 	private void DedicatedFrame()
 	{
-		if ( !Host.FilterTime( RealTime.Delta ) )
+		if ( !Host.FilterTime( RealTime.Delta ) || Host.Loading )
 			return;
 
 		Host.Frame();

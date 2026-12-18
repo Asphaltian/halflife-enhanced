@@ -96,6 +96,7 @@ partial class Client
 			{
 				_sceneLights[i] = new GameObject( true, "dlight" ).AddComponent<PointLight>();
 				_sceneLights[i].GameObject.NetworkMode = NetworkMode.Never;
+				_sceneLights[i].GameObject.Flags |= GameObjectFlags.DontDestroyOnLoad;
 			}
 
 			var peak = MathF.Min( light.Radius * 255f / FullBrightLight, 1f );

@@ -74,6 +74,7 @@ partial class HalfLifeClientDll
 
 		_weaponObjects = new GameObject( true, "client weapons" );
 		_weaponObjects.NetworkMode = NetworkMode.Never;
+		_weaponObjects.Flags |= GameObjectFlags.DontDestroyOnLoad;
 
 		Array.Clear( _weapons );
 

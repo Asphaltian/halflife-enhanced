@@ -141,6 +141,7 @@ partial class Server
 		var edict = new GameObject( true, typeof( T ).Name ).AddComponent<T>();
 
 		edict.GameObject.NetworkMode = NetworkMode.Never;
+		edict.GameObject.Flags |= GameObjectFlags.DontDestroyOnLoad;
 		edict.Tags.Add( ScenePhysics.Tag );
 
 		edict.Index = index;
@@ -213,6 +214,7 @@ partial class Server
 		var gameObject = new GameObject( true, className );
 
 		gameObject.NetworkMode = NetworkMode.Never;
+		gameObject.Flags |= GameObjectFlags.DontDestroyOnLoad;
 		gameObject.Tags.Add( ScenePhysics.Tag );
 
 		var edict = (Edict)gameObject.Components.Create( type );
@@ -231,6 +233,7 @@ partial class Server
 			var gameObject = new GameObject( true, "edict" );
 
 			gameObject.NetworkMode = NetworkMode.Never;
+			gameObject.Flags |= GameObjectFlags.DontDestroyOnLoad;
 
 			var edict = gameObject.AddComponent<Edict>();
 

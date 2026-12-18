@@ -6,6 +6,8 @@ public abstract class GameDll
 {
 	public abstract void Init();
 
+	public abstract void Shutdown();
+
 	public abstract void Move( PlayerMove pmove, bool server );
 
 	public abstract void ClientKill( Edict client );

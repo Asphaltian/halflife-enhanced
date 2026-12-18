@@ -290,7 +290,7 @@ partial class Client
 
 				case Server.DisconnectMessage:
 					ParseDisconnect( message );
-					break;
+					return;
 
 				case VersionMessage:
 					ParseVersion( message );
@@ -716,11 +716,23 @@ partial class Client
 			throw HostError( $"CL_Parse_Version: Server is protocol {protocol} instead of {Host.ProtocolVersion}\n" );
 	}
 
-	private static void ParseDisconnect( MessageReader message )
+	private void ParseDisconnect( MessageReader message )
 	{
-		message.ReadString();
+		var reason = message.ReadString();
 
-		Con.Printf( "Server disconnected\n" );
+		EndLoadingPlaque();
+
+		if ( reason.Length != 0 )
+		{
+			ExplainDisconnection( true, "#GameUI_DisconnectedFromServerExtended" );
+			ExtendedExplainDisconnection( true, reason );
+		}
+		else
+		{
+			ExplainDisconnection( true, "#GameUI_DisconnectedFromServer" );
+		}
+
+		EndGame( "Server disconnected\n" );
 	}
 
 	private void ParseUpdateUserInfo( MessageReader message )

@@ -15,9 +15,9 @@ public static class Cmd
 		"_sethdmodels", "_setaddons_folder", "kill", "motd", "motd_write", "writecfg", "bind", "unbind", "unbindall"
 	];
 
-	private static readonly string[] DispatchedCommands = ["+voicerecord", "-voicerecord", "exec", "version", "status", "kick", "disconnect", "connect", "reconnect", "quit", "soundlist"];
+	private static readonly string[] DispatchedCommands = ["+voicerecord", "-voicerecord", "exec", "version", "status", "kick", "map", "maxplayers", "say", "disconnect", "connect", "reconnect", "quit", "soundlist"];
 	private static readonly string[] FilteredCommands = ["removedemo", "cd", "say", "setinfo", "timerefresh"];
-	private static readonly string[] GameOwnedCvars = ["sv_password", "password"];
+	private static readonly string[] GameOwnedCvars = ["sv_password", "password", "cl_showfps"];
 	private static readonly string[] PrivilegedCvars = ["sv_logsecret", "rcon_address", "rcon_port", "cl_filterstuffcmd", "rcon_password"];
 	private static readonly string[] FilteredCvars = ["sys_ticrate", "fps_max", "developer", "rate", "ex_interp", "volume", "MP3Volume", "speak_enabled", "voice_enable"];
 	private static readonly string[] FilteredPrefixes = ["cl_", "gl_", "m_", "r_", "hud_"];
@@ -358,6 +358,18 @@ public static class Cmd
 		if ( Argv( 0 ).Equals( "kick", StringComparison.OrdinalIgnoreCase ) )
 		{
 			Host.Kick();
+			return true;
+		}
+
+		if ( Argv( 0 ).Equals( "map", StringComparison.OrdinalIgnoreCase ) )
+		{
+			Host.MapCommand( Argc > 1 ? Argv( 1 ) : null );
+			return true;
+		}
+
+		if ( Argv( 0 ).Equals( "maxplayers", StringComparison.OrdinalIgnoreCase ) )
+		{
+			Host.MaxPlayers( [.. _arguments.Skip( 1 )] );
 			return true;
 		}
 

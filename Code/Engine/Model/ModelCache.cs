@@ -12,6 +12,9 @@ public static class ModelCache
 	{
 		foreach ( var model in _known.Values )
 		{
+			if ( model is StudioModel studio )
+				studio.File.ReleaseSampler();
+
 			if ( model is not BrushModel brush )
 				continue;
 

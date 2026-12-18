@@ -369,6 +369,9 @@ partial class Client
 
 	private bool PrecacheResources()
 	{
+		_ = SetProgressBarStatusText( "#GameUI_PrecachingResources" );
+		_ = ContinueProgressBar( 7 );
+
 		foreach ( var resource in _resourcesOnHand )
 		{
 			if ( (resource.Flags & Resource.Precached) != 0 )
@@ -467,6 +470,8 @@ partial class Client
 			return;
 		}
 
+		_ = ContinueProgressBar( 8 );
+
 		if ( _modelPrecache[1] is not { } world || _maxClients < 1 )
 		{
 			Con.Printf( "Client world model is NULL\n" );
@@ -479,6 +484,8 @@ partial class Client
 
 		if ( world.Name.StartsWith( "maps/", StringComparison.OrdinalIgnoreCase ) && world.Name.Contains( ".bsp" ) )
 		{
+			_ = ContinueProgressBar( 9 );
+
 			foreach ( var resource in _resourcesOnHand )
 			{
 				if ( resource.Type != ResourceKind.Model || resource.Name[0] != '*' )

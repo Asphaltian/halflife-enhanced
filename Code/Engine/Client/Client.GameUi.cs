@@ -39,13 +39,17 @@ partial class Client
 
 	private void GameUiFrame( bool inGame )
 	{
-		if ( _gameUi is not null && (_gameUi.ScreenWide != ScreenWidth || _gameUi.ScreenTall != ScreenHeight) )
+		var area = Screen.SafeArea;
+		var width = (int)area.Width;
+		var height = (int)area.Height;
+
+		if ( _gameUi is not null && (_gameUi.ScreenWide != width || _gameUi.ScreenTall != height) )
 		{
 			var previous = _gameUi;
 
 			ServerBrowserDialog.Instance = null;
 
-			_gameUi = new GameUi( ScreenWidth, ScreenHeight );
+			_gameUi = new GameUi( width, height );
 
 			if ( _gameUiActivated )
 				_gameUi.ActivateGameUI();
@@ -57,7 +61,7 @@ partial class Client
 
 		if ( _gameUi is null )
 		{
-			_gameUi = new GameUi( ScreenWidth, ScreenHeight );
+			_gameUi = new GameUi( width, height );
 
 			if ( _gameUiActivated )
 				_gameUi.ActivateGameUI();
@@ -65,7 +69,7 @@ partial class Client
 
 		_hudCanvas ??= HudCanvas.Create( this );
 
-		_gameUi.Frame( ScreenWidth, ScreenHeight, inGame, inGame && MaxClients > 1, Mouse.Position );
+		_gameUi.Frame( width, height, area.Position, inGame, inGame && MaxClients > 1, Mouse.Position );
 
 		if ( !inGame )
 			_hudDraws.Clear();

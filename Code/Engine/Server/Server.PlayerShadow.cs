@@ -37,6 +37,7 @@ partial class Server
 		var gameObject = new GameObject( true, "player shadow" );
 
 		gameObject.NetworkMode = NetworkMode.Never;
+		gameObject.Flags |= GameObjectFlags.DontDestroyOnLoad;
 		gameObject.Tags.Add( ScenePhysics.Tag );
 		gameObject.Tags.Add( ScenePhysics.ShadowTag );
 		gameObject.Tags.Add( ScenePhysics.BoxTag );

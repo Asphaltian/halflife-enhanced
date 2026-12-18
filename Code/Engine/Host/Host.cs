@@ -9,8 +9,33 @@ public static partial class Host
 	private const int MaxMapCommandLength = 54;
 	private const int MaxSaveSlotDigits = 5;
 	private const int MaxSaveSlot = 12;
+	private const string MenuScene = "scenes/menu.scene";
+	private const string GameScene = "scenes/game.scene";
 
 	private static bool _bound;
+	private static int _loading;
+	private static int _loadingEpoch;
+
+	public static bool Loading => _loading > 0;
+
+	public static int BeginLoading()
+	{
+		_loading++;
+
+		return _loadingEpoch;
+	}
+
+	public static void EndLoading( int epoch )
+	{
+		if ( epoch == _loadingEpoch )
+			_loading--;
+	}
+
+	public static void ResetLoading()
+	{
+		_loading = 0;
+		_loadingEpoch++;
+	}
 
 	[ConVar( "developer" )]
 	public static float Developer { get; set; }
@@ -40,6 +65,17 @@ public static partial class Host
 		Client.Current?.Disconnect();
 		Server.Current?.ShutdownServer();
 		Client.Current?.ActivateGameUi();
+
+		if ( !Game.IsOnMenu && !Application.IsDedicatedServer )
+			ChangeScene( MenuScene );
+	}
+
+	private static void ChangeScene( string scene )
+	{
+		var options = new SceneLoadOptions { ShowLoadingScreen = false };
+
+		if ( options.SetScene( scene ) )
+			Game.ActiveScene.Load( options );
 	}
 
 	[ConCmd( "setmaster" )]
@@ -55,7 +91,6 @@ public static partial class Host
 			Con.Printf( "Usage:\nSetmaster <enable | disable>\n" );
 	}
 
-	[ConCmd( "maxplayers" )]
 	public static void MaxPlayers( params string[] arguments )
 	{
 		if ( Server.Current is not { } server )
@@ -87,7 +122,6 @@ public static partial class Host
 		Cvar.SetValue( "deathmatch", count == 1 ? 0f : 1f );
 	}
 
-	[ConCmd( "map" )]
 	public static void MapCommand( string mapName = null )
 	{
 		if ( Server.Current is not { } server )
@@ -105,21 +139,51 @@ public static partial class Host
 			return;
 		}
 
-		if ( server.GameDll is null )
-			server.InitializeGameDll();
+		_ = MapCommand( server, mapName );
+	}
 
-		if ( mapName.Length > 4 && mapName.EndsWith( ".bsp", StringComparison.OrdinalIgnoreCase ) )
-			mapName = mapName[..^4];
+	private static async Task MapCommand( Server server, string mapName )
+	{
+		var loading = BeginLoading();
 
-		if ( Server.FindMountPath( $"maps/{mapName}.bsp" ) is null )
+		try
 		{
-			Con.Printf( $"map change failed: '{mapName}' not found on server.\n" );
-			return;
+			var client = Client.Current;
+
+			client?.Disconnect();
+
+			if ( server.GameDll is null )
+				server.InitializeGameDll();
+
+			if ( mapName.Length > 4 && mapName.EndsWith( ".bsp", StringComparison.OrdinalIgnoreCase ) )
+				mapName = mapName[..^4];
+
+			if ( client is not null )
+			{
+				client.LoadingStarted( "level", mapName );
+
+				await client.UpdateScreenPresented();
+				await client.UpdateScreenPresented();
+			}
+
+			if ( Server.FindMountPath( $"maps/{mapName}.bsp" ) is null )
+			{
+				Con.Printf( $"map change failed: '{mapName}' not found on server.\n" );
+				return;
+			}
+
+			await Client.StartProgressBar( "Server", 24 );
+			await Client.SetProgressBarStatusText( "#GameUI_StartingServer" );
+			await Client.ContinueProgressBar( 1 );
+
+			await Map( server, mapName, false, shutdown: true );
+
+			await Client.ContinueProgressBar( 11 );
 		}
-
-		Client.Current?.BeginLoadingPlaque();
-
-		_ = Map( server, mapName, false, shutdown: true );
+		finally
+		{
+			EndLoading( loading );
+		}
 	}
 
 	[ConCmd( "save" )]
@@ -198,7 +262,7 @@ public static partial class Host
 		server.ClearGameState();
 
 		if ( server.LatestSaveGame() is not { } saveName || !Load( server, saveName ) )
-			_ = Map( server, mapName, false, false, shutdown: true );
+			_ = Map( server, mapName, false, false, shutdown: true, disconnect: true );
 	}
 
 	private static bool Load( Server server, string saveName )
@@ -244,7 +308,7 @@ public static partial class Host
 
 		Cvar.SetValue( "maxplayers", 1f );
 
-		_ = Map( server, header.MapName, true, shutdown: true );
+		_ = Map( server, header.MapName, true, shutdown: true, disconnect: true );
 
 		return true;
 	}
@@ -304,48 +368,64 @@ public static partial class Host
 		_ = Map( server, levelName, false, false, startSpot );
 	}
 
-	private static async Task Map( Server server, string mapName, bool loadGame, bool clearGameState = true, string startSpot = null, bool shutdown = false )
+	private static async Task Map( Server server, string mapName, bool loadGame, bool clearGameState = true, string startSpot = null, bool shutdown = false, bool disconnect = false )
 	{
-		var client = Client.Current;
+		var loading = BeginLoading();
 
-		if ( client is not null )
-			await client.LoadingPlaquePresented();
-
-		if ( shutdown )
+		try
 		{
-			server.ShutdownServer();
-			client?.Disconnect();
-		}
+			var client = Client.Current;
 
-		client?.ClearMemory();
+			if ( client is not null )
+				await client.LoadingPlaquePresented();
 
-		if ( !loadGame && clearGameState )
-			server.ClearGameState();
+			if ( disconnect )
+				client?.Disconnect();
 
-		if ( !await server.SpawnServer( mapName, startSpot ) )
-		{
-			client?.EndLoadingPlaque();
-			return;
-		}
+			if ( shutdown )
+				server.ShutdownServer();
 
-		if ( loadGame )
-		{
-			if ( !server.LoadGamestate( mapName, true ) )
+			if ( Game.IsOnMenu )
+				ChangeScene( GameScene );
+
+			client?.ClearMemory();
+
+			if ( !loadGame && clearGameState )
+				server.ClearGameState();
+
+			if ( !await server.SpawnServer( mapName, startSpot ) )
+			{
+				client?.EndLoadingPlaque();
+				return;
+			}
+
+			await Client.ContinueProgressBar( 7 );
+
+			if ( loadGame )
+			{
+				if ( !server.LoadGamestate( mapName, true ) )
+					server.LoadEntities();
+
+				server.SetLoadGame();
+
+				await server.ActivateServer( false );
+			}
+			else
+			{
 				server.LoadEntities();
 
-			server.SetLoadGame();
-			server.ActivateServer( false );
+				await server.ActivateServer( true );
+			}
+
+			server.LinkUserMessages();
+
+			if ( shutdown && client is { Dedicated: false } )
+				client.Connect();
 		}
-		else
+		finally
 		{
-			server.LoadEntities();
-			server.ActivateServer( true );
+			EndLoading( loading );
 		}
-
-		server.LinkUserMessages();
-
-		if ( shutdown && client is { Dedicated: false } )
-			client.Connect();
 	}
 
 	[ConCmd( "god", ConVarFlags.Cheat )]
@@ -449,6 +529,7 @@ public static partial class Host
 	public static void Echo( params string[] arguments )
 	{
 		Con.Printf( string.Concat( arguments.Select( argument => $"{argument} " ) ) );
+		Con.Printf( "\n" );
 	}
 
 	[ConCmd( "setinfo" )]

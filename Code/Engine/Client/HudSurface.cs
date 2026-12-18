@@ -35,12 +35,13 @@ public sealed class HudSurface : Panel
 			Client?.KeyMessageText( k.ToString() );
 	}
 
-	public override void OnPaste( string text )
+	protected override void OnPaste( PasteEvent e )
 	{
-		if ( Client is { GameUiActive: true } )
-			Client.GameUiPaste( text );
-		else
-			base.OnPaste( text );
+		if ( Client is not { GameUiActive: true } )
+			return;
+
+		Client.GameUiPaste( e.ClipboardValue );
+		e.StopPropagation();
 	}
 
 	public override string GetClipboardValue( bool cut )
@@ -122,7 +123,14 @@ public sealed class HudSurface : Panel
 				continue;
 			}
 
-			if ( draw.Mode == HudDrawMode.StretchNearest )
+			if ( draw.Source is { } source )
+			{
+				var (sizeX, offsetX) = SourceAxis( draw.Texture.Width, draw.Width, source.x, source.z );
+				var (sizeY, offsetY) = SourceAxis( draw.Texture.Height, draw.Height, source.y, source.w );
+
+				painter.Fill = Fill.Image( draw.Texture, draw.Color, Length.Pixels( sizeX ), Length.Pixels( sizeY ), Length.Pixels( offsetX ), Length.Pixels( offsetY ), BackgroundRepeat.Repeat, draw.Nearest ? FilterMode.Point : FilterMode.Bilinear );
+			}
+			else if ( draw.Mode == HudDrawMode.StretchNearest )
 				painter.Fill = Fill.Image( draw.Texture, draw.Color, Length.Pixels( draw.Width ), Length.Pixels( draw.Height ), Length.Pixels( 0 ), Length.Pixels( 0 ), BackgroundRepeat.Clamp, FilterMode.Point );
 			else if ( draw.Mode == HudDrawMode.Stretch )
 				painter.Fill = Fill.Image( draw.Texture, draw.Color, Length.Pixels( draw.Width ), Length.Pixels( draw.Height ), Length.Pixels( 0 ), Length.Pixels( 0 ), BackgroundRepeat.Clamp, FilterMode.Bilinear );
@@ -131,5 +139,13 @@ public sealed class HudSurface : Panel
 
 			painter.Rect( new Rect( draw.X, draw.Y, draw.Width, draw.Height ) );
 		}
+	}
+
+	private static (float Size, float Offset) SourceAxis( int textureSize, int length, float from, float to )
+	{
+		var span = to - from;
+		var scale = span > 0f ? length / span : 1f;
+
+		return (textureSize * scale, 0.5f - (from * scale));
 	}
 }

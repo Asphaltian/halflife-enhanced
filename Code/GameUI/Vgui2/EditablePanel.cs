@@ -329,6 +329,9 @@ public class EditablePanel : Panel
 		if ( controlName.Equals( "Button", StringComparison.OrdinalIgnoreCase ) )
 			return new Button( Vgui, null, null, "Button" );
 
+		if ( controlName.Equals( "ProgressBar", StringComparison.OrdinalIgnoreCase ) )
+			return new ProgressBar( Vgui, null, null );
+
 		if ( controlName.Equals( "ComboBox", StringComparison.OrdinalIgnoreCase ) )
 			return new ComboBox( Vgui, null, null, 5, true );
 
