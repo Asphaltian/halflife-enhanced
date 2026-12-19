@@ -1,0 +1,11 @@
+header	valve/models/w_longjump.mdl	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+bone	CYLINDER01	-1	0	-1	-1	-1	-1	-1	-1	0.0066521	-3.2127173	19.091007	0	0	0	0.003906369	0.003906369	0.003906369	1.1984591e-05	1.1984591e-05	4.7938363e-05
+hitbox	0	0	-13.17	-8.97	-16.82	13.53	11.69	19.47
+seqgroup	default		0	0
+sequence	idle	3e+01	0	0	0	1	0	588	0	0	0	0	0	0	0	-8.477283	-13.163348	2.2710075	12.182718	13.536653	38.561005	1	388	0	0	0	0	1	0	0	0	0	0	0	0
+bodypart	studio	1	1
+texture	black_chrome.bmp	3	64	64
+texture	jets.bmp	0	48	46
+texture	back.bmp	0	108	128
+texture	filler.bmp	0	100	50
+texture	backpackfront.bmp	0	64	64

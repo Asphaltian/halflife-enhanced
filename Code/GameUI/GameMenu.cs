@@ -29,7 +29,7 @@ public sealed class GameMenuItemHelpText : Label
 	}
 }
 
-public sealed class GameMenuItemHighlight : Label
+public class GameMenuItemHighlight : Label
 {
 	private const float FadeTime = 0.8f;
 
@@ -262,7 +262,7 @@ public sealed class GameMenu : Menu
 			return;
 
 		var count = Children.Count;
-		var shown = (int)((RealTime.Now - _appearStart) / _visibilityRate);
+		var shown = _visibilityRate > 0f ? (int)((RealTime.Now - _appearStart) / _visibilityRate) : 0;
 
 		if ( count <= shown )
 		{

@@ -294,6 +294,8 @@ partial class Client
 
 	private void ClearDynamicLights()
 	{
+		Scene.RenderAttributes.Set( "DynamicLight", Texture.Black );
+
 		_dynamicLightTexture?.Dispose();
 		_dynamicLightTexture = null;
 		_dynamicLight = null;
@@ -367,10 +369,10 @@ partial class Client
 		for ( var i = 0; i < _dynamicLight.Length; i++ )
 			_dynamicLight[i] = new float[BlockWidth * BlockHeight * 4];
 
-		_dynamicLightTexture = Texture.Create( BlockWidth * DynamicLightColumns, BlockHeight * rows, ImageFormat.RGBA32323232F ).WithDynamicUsage().Finish();
+		var width = BlockWidth * DynamicLightColumns;
+		var height = BlockHeight * rows;
 
-		for ( var i = 0; i < _dynamicLight.Length; i++ )
-			_dirtyDlightPages.Add( i );
+		_dynamicLightTexture = Texture.Create( width, height, ImageFormat.RGBA32323232F ).WithDynamicUsage().WithData( new byte[width * height * 4 * sizeof( float )] ).Finish();
 
 		_surfaceDlightBits = new int[WorldFile.Faces.Length];
 		_surfaceDlightFrame = new int[WorldFile.Faces.Length];
@@ -440,7 +442,7 @@ partial class Client
 	{
 		var flags = WorldFile.SurfaceFlags[surface];
 
-		if ( (flags & (Bsp.File.SurfaceDrawSky | Bsp.File.SurfaceDrawTurb)) != 0 )
+		if ( WorldFile.Faces[surface].NumEdges == 0 || (flags & (Bsp.File.SurfaceDrawSky | Bsp.File.SurfaceDrawTurb)) != 0 )
 			return false;
 
 		return (flags & Bsp.File.SurfaceDrawTiled) == 0 || (WorldFile.TexInfos[WorldFile.Faces[surface].TexInfo].Flags & TexInfoFlags.Special) != TexInfoFlags.Special;

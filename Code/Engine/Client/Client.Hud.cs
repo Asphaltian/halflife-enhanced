@@ -178,7 +178,7 @@ partial class Client
 			}
 		}
 
-		sprite.Textures[frame] ??= Texture.Load( $"{Server.GetMountPath( sprite.Name )}/{frame}.vtex" );
+		sprite.Textures[frame] ??= SpriteModel.FrameTexture( sprite.Name, frame );
 
 		_hudDraws.Add( new HudDraw( mode, sprite.Textures[frame], x, y, width, height, left, top, _hudSpriteColor, _hudScissor, source, sprite.Nearest ) );
 	}

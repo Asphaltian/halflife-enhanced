@@ -56,6 +56,8 @@ partial class ClientEntity
 		Angles.z = CurState.Angles.z;
 	}
 
+	private static (int Top, int Bottom) EntityColors( in EntityState state ) => (state.Colormap & 0xFF, (state.Colormap >> 8) & 0xFF);
+
 	internal void LinkPlayer( double messageTime )
 	{
 		if ( (CurState.Effects & (int)Effects.NoInterp) != 0 )
@@ -515,7 +517,7 @@ partial class ClientEntity
 			_weaponRenderer.MaterialGroup = $"Skin {CurState.Skin}";
 
 		_weaponRenderer.Attributes.SetCombo( "D_RENDER_MODE", (int)RenderMode );
-		_weaponTranslucentMaterials.Apply( _weaponRenderer, TranslucentMaterials.IsTranslucent( RenderMode ) );
+		_weaponTranslucentMaterials.Apply( _weaponRenderer, RenderMode );
 		_weaponRenderer.Attributes.Set( "Blend", _renderer.Attributes.GetFloat( "Blend" ) );
 		_weaponRenderer.Attributes.Set( "RenderColor", new Vector3( CurState.RenderColorR, CurState.RenderColorG, CurState.RenderColorB ) );
 

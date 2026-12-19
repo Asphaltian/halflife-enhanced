@@ -126,10 +126,14 @@ partial class Client
 
 	private void ClearContent()
 	{
-		Sound?.StopAllSounds();
+		Sound?.Shutdown();
 		Sound = new SoundEngine();
 
 		ModelCache.Clear();
+		Facepunch.FacepunchMap.Clear();
+		Facepunch.FacepunchSky.Clear();
+		Facepunch.FacepunchMaterials.Clear();
+		Facepunch.FacepunchTextures.Clear();
 
 		_muzzleFlash = null;
 		_rocketFlareSprite = null;
@@ -142,7 +146,7 @@ partial class Client
 		Server.SetGameDirectory();
 		Current?.ClearContent();
 
-		if ( (Gamma != _uploadGamma || TexGamma != _uploadTexGamma) && Sandbox.Mounting.Directory.Get( Server.MountIdent ) is { } mount )
+		if ( !Server.UsingFacepunchMount && (Gamma != _uploadGamma || TexGamma != _uploadTexGamma) && Sandbox.Mounting.Directory.Get( Server.MountIdent ) is { } mount )
 		{
 			_uploadGamma = Gamma;
 			_uploadTexGamma = TexGamma;

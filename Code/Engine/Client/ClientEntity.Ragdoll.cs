@@ -26,7 +26,7 @@ partial class ClientEntity
 		bones.SetupBones( header, ref CurState, ref _latched, client.ClientTime, Client.StudioInterpolation, MouthOpen );
 		RagdollBones( header, bones, world, current );
 
-		return CreateRagdoll( source.Model, header, world, CurState, previous, current, RagdollBoneTime, force, forceBone, false );
+		return CreateRagdoll( source.Model, header, world, CurState, previous, current, RagdollBoneTime, force, forceBone, EntityColors( CurState ), false );
 	}
 
 	internal ClientRagdoll CreateLocalPlayerRagdoll( int playerIndex )
@@ -67,7 +67,7 @@ partial class ClientEntity
 		return CreatePlayerRagdoll( client, model, playerIndex, previousWorld );
 	}
 
-	internal static ClientRagdoll CreateDormantPlayerRagdoll( StudioModel model, Vector3 origin )
+	internal static ClientRagdoll CreateDormantPlayerRagdoll( StudioModel model, int playerIndex, Vector3 origin )
 	{
 		if ( model is not { File: { } header } || !ClientRagdoll.Supports( model.RenderModel ) )
 			return null;
@@ -90,7 +90,7 @@ partial class ClientEntity
 		bones.SetupBones( header, ref state, ref latched, client.ClientTime, false );
 		RagdollBones( header, bones, world, pose );
 
-		return CreateRagdoll( model.RenderModel, header, world, state, pose, pose, PlayerRagdollBoneTime, default, 0, true );
+		return CreateRagdoll( model.RenderModel, header, world, state, pose, pose, PlayerRagdollBoneTime, default, 0, client.PlayerColors( playerIndex ), true );
 	}
 
 	private StudioModel PlayerRagdollModel( Client client, int playerIndex )
@@ -115,10 +115,10 @@ partial class ClientEntity
 		bones.SetupBones( header, ref CurState, ref _latched, client.ClientTime, Client.StudioInterpolation, MouthOpen, playerInfo );
 		RagdollBones( header, bones, world, current );
 
-		return CreateRagdoll( model.RenderModel, header, world, CurState, previous, current, PlayerRagdollBoneTime, default, 0, true );
+		return CreateRagdoll( model.RenderModel, header, world, CurState, previous, current, PlayerRagdollBoneTime, default, 0, client.PlayerColors( playerIndex ), true );
 	}
 
-	private static ClientRagdoll CreateRagdoll( Sandbox.Model model, Studio.File header, Transform world, in EntityState state, Transform[] previous, Transform[] current, float boneTime, Vector3 force, int forceBone, bool player )
+	private static ClientRagdoll CreateRagdoll( Sandbox.Model model, Studio.File header, Transform world, in EntityState state, Transform[] previous, Transform[] current, float boneTime, Vector3 force, int forceBone, (int Top, int Bottom) colors, bool player )
 	{
 		var gameObject = new GameObject( true, "ragdoll" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.DontDestroyOnLoad, WorldTransform = world };
 		var renderer = gameObject.AddComponent<SkinnedModelRenderer>();
@@ -129,7 +129,7 @@ partial class ClientEntity
 
 		var ragdoll = gameObject.AddComponent<ClientRagdoll>();
 
-		ragdoll.Init( renderer, header, (Effects)state.Effects, state.IUser4, previous, current, boneTime, force, forceBone, player );
+		ragdoll.Init( renderer, header, (Effects)state.Effects, state.IUser4, previous, current, boneTime, force, forceBone, colors, player );
 
 		return ragdoll;
 	}

@@ -149,7 +149,7 @@ public sealed class OptionsSubMultiplayer : PropertyPage
 		var currentLogo = Cvar.GetString( "cl_logofile" ) ?? "";
 		var names = new SortedSet<string>( StringComparer.OrdinalIgnoreCase );
 
-		foreach ( var fileName in Server.FindFiles( "logos", ".bmp" ) )
+		foreach ( var fileName in LogoFile.Find() )
 		{
 			if ( fileName.Equals( "remapped.bmp", StringComparison.OrdinalIgnoreCase ) || fileName[0] == '.' )
 				continue;
@@ -183,75 +183,11 @@ public sealed class OptionsSubMultiplayer : PropertyPage
 
 	private static void PaletteHueReplace( byte[] bitmap, int palette, int newHue, int start, int end )
 	{
-		var hue = (float)(newHue * (360.0 / 255));
-
 		for ( var i = start; i <= end; i++ )
 		{
 			var entry = palette + (i * 4);
 
-			float b = bitmap[entry];
-			float g = bitmap[entry + 1];
-			float r = bitmap[entry + 2];
-
-			var maxColor = MathF.Max( MathF.Max( r, g ), b ) / 255f;
-			var minColor = MathF.Min( MathF.Min( r, g ), b ) / 255f;
-
-			var value = maxColor;
-			var saturation = (maxColor - minColor) / maxColor;
-
-			minColor = (1f - saturation) * value;
-
-			var range = value - minColor;
-
-			if ( hue <= 120f )
-			{
-				b = minColor;
-
-				if ( hue < 60f )
-				{
-					r = value;
-					g = (range * hue / (120f - hue)) + minColor;
-				}
-				else
-				{
-					g = value;
-					r = ((120f - hue) * range / hue) + minColor;
-				}
-			}
-			else if ( hue <= 240f )
-			{
-				r = minColor;
-
-				if ( hue < 180f )
-				{
-					g = value;
-					b = ((hue - 120f) * range / (240f - hue)) + minColor;
-				}
-				else
-				{
-					b = value;
-					g = ((240f - hue) * range / (hue - 120f)) + minColor;
-				}
-			}
-			else
-			{
-				g = minColor;
-
-				if ( hue < 300f )
-				{
-					b = value;
-					r = ((hue - 240f) * range / (360f - hue)) + minColor;
-				}
-				else
-				{
-					r = value;
-					b = ((360f - hue) * range / (hue - 240f)) + minColor;
-				}
-			}
-
-			bitmap[entry] = (byte)(int)(b * 255f);
-			bitmap[entry + 1] = (byte)(int)(g * 255f);
-			bitmap[entry + 2] = (byte)(int)(r * 255f);
+			Studio.PaletteHue.Replace( ref bitmap[entry + 2], ref bitmap[entry + 1], ref bitmap[entry], newHue );
 		}
 	}
 
@@ -285,7 +221,7 @@ public sealed class OptionsSubMultiplayer : PropertyPage
 
 	private static void RemapLogoPalette( string fileName, int red, int green, int blue )
 	{
-		if ( Server.ReadFile( $"logos/{fileName}.bmp" ) is not { } data )
+		if ( LogoFile.Read( fileName ) is not { } data )
 			return;
 
 		if ( IsBitmap( data ) )
@@ -316,6 +252,12 @@ public sealed class OptionsSubMultiplayer : PropertyPage
 
 		if ( modelName.Length == 0 )
 			return;
+
+		if ( Server.UsingFacepunchMount )
+		{
+			_modelImage.SetTexture( PlayerModelImage.Find( modelName, _topColor < TopColorEnd ? _topColor : null, _bottomColor < BottomColorEnd ? _bottomColor : null ) );
+			return;
+		}
 
 		RemapPalette( modelName, _topColor, _bottomColor );
 

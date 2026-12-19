@@ -29,9 +29,9 @@ partial class Client
 			return;
 
 		var name = _moveVars.SkyName ?? "";
-		var path = Server.FindMountPath( $"{SkyDirectory}/{name}", SceneExtension );
+		var scene = LoadSkyScene( name );
 
-		if ( path is null )
+		if ( scene is null )
 		{
 			Con.Printf( $"R_LoadSkys: Couldn't load {SkyDirectory}/{name}rt.tga\n" );
 
@@ -40,9 +40,9 @@ partial class Client
 
 			_moveVars.SkyName = DefaultSky;
 
-			path = Server.FindMountPath( $"{SkyDirectory}/{DefaultSky}", SceneExtension );
+			scene = LoadSkyScene( DefaultSky );
 
-			if ( path is null )
+			if ( scene is null )
 			{
 				Con.Printf( $"R_LoadSkys: Couldn't load {SkyDirectory}/{DefaultSky}rt.tga\n" );
 				return;
@@ -50,6 +50,14 @@ partial class Client
 		}
 
 		_sky = new GameObject( true, "sky" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.DontDestroyOnLoad };
-		_sky.AddComponent<Skybox3D>().SkyboxScene = SceneFile.Load( $"{path}{SceneExtension}" );
+		_sky.AddComponent<Skybox3D>().SkyboxScene = scene;
+	}
+
+	private static SceneFile LoadSkyScene( string name )
+	{
+		if ( Server.FindMountPath( $"{SkyDirectory}/{name}", SceneExtension ) is { } path )
+			return SceneFile.Load( $"{path}{SceneExtension}" );
+
+		return Server.UsingFacepunchMount ? Facepunch.FacepunchSky.Load( name ) : null;
 	}
 }

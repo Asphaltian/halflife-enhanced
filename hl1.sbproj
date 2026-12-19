@@ -6,12 +6,12 @@
   "Ident": "hl1",
   "Schema": 1,
   "IncludeSourceFiles": false,
-  "Resources": "shaders/\nfonts/",
+  "Resources": "shaders/\nfonts/\nui/\ngoldsrc/",
   "PublishUsedAssetsOnly": true,
   "PackageReferences": [],
   "EditorReferences": null,
   "Mounts": [
-    "halflife"
+    "hl1"
   ],
   "IsStandaloneOnly": false,
   "AI": {

@@ -193,7 +193,7 @@ float2 Chrome( float3 normal, float3 boneOrigin )
 
 	if ( g_flHasBoneFx > 0.0 )
 	{
-		int bone = (int)v.vTexCoord2.x;
+		int bone = (int)( v.nBoneIndex & 0xff );
 		float4 row0 = g_tBoneFx.Load( int3( bone, 0, 0 ) );
 		float4 row1 = g_tBoneFx.Load( int3( bone, 1, 0 ) );
 		float4 row2 = g_tBoneFx.Load( int3( bone, 2, 0 ) );
@@ -213,7 +213,7 @@ float2 Chrome( float3 normal, float3 boneOrigin )
 		float3 boneOrigin = i.vPositionWs;
 
 		if ( g_flHasBoneOrigins > 0.0 )
-			boneOrigin = g_tBoneOrigins.Load( int3( (int)v.vTexCoord2.x, 0, 0 ) ).xyz;
+			boneOrigin = g_tBoneOrigins.Load( int3( (int)( v.nBoneIndex & 0xff ), 0, 0 ) ).xyz;
 
 		i.vTextureCoords.xy = Chrome( i.vNormalWs, boneOrigin );
 	#endif

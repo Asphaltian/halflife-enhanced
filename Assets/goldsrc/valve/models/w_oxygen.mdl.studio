@@ -1,0 +1,11 @@
+header	valve/models/w_oxygen.mdl	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+bone	Sphere01	-1	0	-1	-1	-1	-1	-1	-1	1.281409	-0	8.603771	1.570797	0	0	0.003906369	0.003906369	0.003906369	1.1984591e-05	1.1984591e-05	4.7938363e-05
+hitbox	0	0	-25.57	-8.4	-21.03	25.57	12.71	31.09
+seqgroup	default		0	0
+sequence	stayput	3e+01	0	0	0	1	0	588	0	0	0	0	0	0	0	-21.030003	-24.288591	0.20375836	31.09	26.851408	21.313772	1	388	0	0	0	0	1	0	0	0	0	0	0	0
+bodypart	body	1	1
+texture	chrome_scratch.bmp	3	64	64
+texture	highlightchrome.bmp	3	64	64
+texture	back.bmp	0	108	128
+texture	wing.bmp	0	32	88
+texture	chromebump.bmp	3	64	64

@@ -59,6 +59,11 @@ partial class File
 		}
 	}
 
+	public static bool IsTurbulent( string name )
+	{
+		return name.StartsWith( '!' ) || name.StartsWith( "laser", StringComparison.OrdinalIgnoreCase ) || name.StartsWith( "water", StringComparison.OrdinalIgnoreCase );
+	}
+
 	private void CalcSurfaceFlags()
 	{
 		SurfaceFlags = new int[Faces.Length];
@@ -72,7 +77,7 @@ partial class File
 				SurfaceFlags[i] = SurfaceDrawSky | SurfaceDrawTiled;
 			else if ( name.StartsWith( "scroll", StringComparison.Ordinal ) )
 				SurfaceFlags[i] = SurfaceDrawTiled;
-			else if ( name.StartsWith( '!' ) || name.StartsWith( "laser", StringComparison.OrdinalIgnoreCase ) || name.StartsWith( "water", StringComparison.OrdinalIgnoreCase ) )
+			else if ( IsTurbulent( name ) )
 				SurfaceFlags[i] = SurfaceDrawTurb;
 			else if ( (TexInfos[face.TexInfo].Flags & TexInfoFlags.Special) == TexInfoFlags.Special )
 				SurfaceFlags[i] = SurfaceDrawTiled;

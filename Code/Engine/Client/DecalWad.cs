@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 
 namespace GoldSrc;
@@ -12,6 +13,8 @@ public static class DecalWad
 
 	private static (string Name, int Width, int Height)[] _lumps;
 	private static int[] _lumpSizes;
+	private static string[] _lumpNames;
+	private static bool _facepunch;
 
 	public static (string Name, int Width, int Height)[] Textures
 	{
@@ -33,10 +36,28 @@ public static class DecalWad
 		}
 	}
 
+	public static Texture LoadTexture( int index )
+	{
+		if ( !Server.UsingFacepunchMount )
+			return Texture.Load( Server.GetMountPath( $"decals/{index}.vtex" ) );
+
+		Load();
+
+		return index >= 0 && index < _lumpNames.Length ? Facepunch.FacepunchTextures.CreateDecal( Texture.Load( $"{Server.GetMountPath( $"textures/decals/{_lumpNames[index]}" )}.vtex" ) ) : null;
+	}
+
 	private static void Load()
 	{
-		if ( _lumps is not null )
+		if ( _lumps is not null && _facepunch == Server.UsingFacepunchMount )
 			return;
+
+		_facepunch = Server.UsingFacepunchMount;
+
+		if ( _facepunch )
+		{
+			LoadMetadata();
+			return;
+		}
 
 		if ( Server.LoadMountFile( FileName ) is not { } data )
 			throw new InvalidDataException( $"Couldn't find '{FileName}' in \"DEFAULTGAME\" search path\n" );
@@ -75,6 +96,37 @@ public static class DecalWad
 
 		_lumps = textures;
 		_lumpSizes = sizes;
+	}
+
+	private static void LoadMetadata()
+	{
+		if ( Server.ReadMetadata( FileName ) is not { } text )
+			throw new InvalidDataException( $"Couldn't find '{FileName}' in \"DEFAULTGAME\" search path\n" );
+
+		var lines = text.Split( '\n', System.StringSplitOptions.RemoveEmptyEntries );
+
+		if ( lines.Length > MaxDecals )
+			throw new InvalidDataException( $"Too many decals: {lines.Length} / {MaxDecals}\n" );
+
+		var textures = new (string, int, int)[lines.Length];
+		var sizes = new int[lines.Length];
+		var names = new string[lines.Length];
+
+		for ( var i = 0; i < lines.Length; i++ )
+		{
+			var fields = lines[i].Split( '\t' );
+			var name = new byte[16];
+
+			System.Text.Encoding.Latin1.GetBytes( fields[1], 0, System.Math.Min( fields[1].Length, 16 ), name, 0 );
+
+			names[i] = fields[1];
+			sizes[i] = int.Parse( fields[2], CultureInfo.InvariantCulture );
+			textures[i] = (CleanupName( name ), int.Parse( fields[3], CultureInfo.InvariantCulture ), int.Parse( fields[4], CultureInfo.InvariantCulture ));
+		}
+
+		_lumpNames = names;
+		_lumpSizes = sizes;
+		_lumps = textures;
 	}
 
 	private static string CleanupName( byte[] lump )

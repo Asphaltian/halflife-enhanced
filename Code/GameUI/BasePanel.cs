@@ -27,6 +27,7 @@ public sealed class BasePanel : Panel
 	private readonly GameUi _gameUi;
 	private readonly List<BackgroundImage> _images = [];
 
+	private Texture _storeBackground;
 	private int _backgroundWide;
 	private int _backgroundTall;
 	private BackgroundState _backgroundState;
@@ -56,6 +57,7 @@ public sealed class BasePanel : Panel
 		base.ApplySchemeSettings();
 
 		_images.Clear();
+		_storeBackground = null;
 
 		if ( Server.LoadMountText( ModInfo.HdBackground ? "resource/HD_BackgroundLayout.txt" : "resource/BackgroundLayout.txt" ) is not { } text )
 			return;
@@ -83,6 +85,8 @@ public sealed class BasePanel : Panel
 				Y = Common.Atoi( Common.Parse( text, ref position ) ?? "" )
 			} );
 		}
+
+		_storeBackground = Server.UsingFacepunchMount && _images.TrueForAll( x => x.Texture is null ) ? StoreArt.Background() : null;
 	}
 
 	public override void PaintBackground()
@@ -121,6 +125,12 @@ public sealed class BasePanel : Panel
 
 		var xOffset = (screenWide / 2) - (int)(wide * 0.5f);
 		var yOffset = (screenTall / 2) - (int)(_backgroundTall * scale * 0.5f);
+
+		if ( _storeBackground is not null )
+		{
+			surface.DrawSetColor( White );
+			surface.DrawTexturedRect( _storeBackground, xOffset, yOffset, xOffset + Ceil( _backgroundWide * scale ), yOffset + Ceil( _backgroundTall * scale ) );
+		}
 
 		foreach ( var image in _images )
 		{

@@ -254,7 +254,7 @@ partial class Server
 	{
 		var task = FindMountPath( fileName ) is { } path ? MountUtility.FindLoader( path )?.GetOrCreate() : null;
 
-		return task is { IsCompletedSuccessfully: true } ? task.Result as string : null;
+		return task is { IsCompletedSuccessfully: true } && task.Result is string text ? text : ReadOverlayText( fileName );
 	}
 
 	public const int NewMoveVarsMessage = 44;

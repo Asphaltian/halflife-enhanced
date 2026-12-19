@@ -3,7 +3,7 @@ using System.IO;
 
 namespace GoldSrc.Studio;
 
-public sealed class File
+public sealed partial class File
 {
 	private const string SamplerName = "studio sampler";
 
@@ -17,20 +17,31 @@ public sealed class File
 	public BodyParts[] BodyParts { get; }
 	public Attachment[] Attachments { get; }
 	public byte[] Transitions { get; }
+	public Texture[] Textures { get; }
 	public bool HasChrome { get; }
+	public bool Synthetic { get; }
 
 	private readonly byte[] _data;
+	private readonly byte[] _textureData;
 	private readonly byte[][] _sequenceGroupData;
 	private readonly int[] _animationIndex;
+	private readonly string[] _animationNames;
+	private float[][][] _motion;
+	private readonly Dictionary<int, SkinnedModelRenderer> _blendSamplers = new();
 	private readonly bool[] _controlled;
 
 	private readonly Sandbox.Model _renderModel;
 	private SkinnedModelRenderer _sampler;
-	private int _animation;
+	private string _animation;
 
-	public File( string name, byte[] data, Func<string, byte[]> loadFile, Sandbox.Model renderModel )
+	public File( string name, byte[] data, Func<string, byte[]> loadFile, Sandbox.Model renderModel ) : this( name, data, loadFile, renderModel, false )
+	{
+	}
+
+	private File( string name, byte[] data, Func<string, byte[]> loadFile, Sandbox.Model renderModel, bool synthetic )
 	{
 		_data = data;
+		Synthetic = synthetic;
 		_renderModel = renderModel;
 
 		using var reader = new BinaryReader( new MemoryStream( data ) );
@@ -46,22 +57,8 @@ public sealed class File
 		Attachments = Read( reader, Header.AttachmentIndex, Header.NumAttachments, r => new Attachment( r ) );
 		Transitions = data.AsSpan( Header.TransitionIndex, Header.NumTransitions * Header.NumTransitions ).ToArray();
 
-		var textureData = data;
-		var textureHeader = Header;
-
-		if ( Header.NumTextures == 0 && loadFile( $"{name[..^4]}t.mdl" ) is { } textureFile )
-		{
-			textureData = textureFile;
-
-			using var textureReader = new BinaryReader( new MemoryStream( textureFile ) );
-			textureHeader = new Header( textureReader );
-		}
-
-		using ( var textureReader = new BinaryReader( new MemoryStream( textureData ) ) )
-		{
-			var textures = Read( textureReader, textureHeader.TextureIndex, textureHeader.NumTextures, r => new Texture( r ) );
-			HasChrome = Array.Exists( textures, x => (x.Flags & TextureFlags.Chrome) == TextureFlags.Chrome );
-		}
+		Textures = ReadTextures( name, data, loadFile, out _textureData );
+		HasChrome = Array.Exists( Textures, x => (x.Flags & TextureFlags.Chrome) == TextureFlags.Chrome );
 
 		Events = new Event[Sequences.Length][];
 
@@ -70,17 +67,24 @@ public sealed class File
 
 		_sequenceGroupData = new byte[SequenceGroups.Length][];
 
-		for ( var i = 1; i < SequenceGroups.Length; i++ )
-			_sequenceGroupData[i] = loadFile( SequenceGroups[i].Name.Replace( '\\', '/' ) );
-
-		_animationIndex = new int[Sequences.Length];
-
-		var animation = 0;
-
-		for ( var i = 0; i < Sequences.Length; i++ )
+		if ( Synthetic )
 		{
-			_animationIndex[i] = animation;
-			animation += Math.Max( Sequences[i].NumBlends, 1 );
+			_animationNames = AnimationNames( Sequences, renderModel );
+		}
+		else
+		{
+			for ( var i = 1; i < SequenceGroups.Length; i++ )
+				_sequenceGroupData[i] = loadFile( SequenceGroups[i].Name.Replace( '\\', '/' ) );
+
+			_animationIndex = new int[Sequences.Length];
+
+			var animation = 0;
+
+			for ( var i = 0; i < Sequences.Length; i++ )
+			{
+				_animationIndex[i] = animation;
+				animation += Math.Max( Sequences[i].NumBlends, 1 );
+			}
 		}
 
 		_controlled = new bool[Bones.Length];
@@ -90,6 +94,67 @@ public sealed class File
 	}
 
 	public bool IsControlled( int bone ) => _controlled[bone];
+
+	private static Texture[] ReadTextures( string name, byte[] data, Func<string, byte[]> loadFile, out byte[] textureData )
+	{
+		textureData = data;
+
+		using var reader = new BinaryReader( new MemoryStream( data ) );
+		var textureHeader = new Header( reader );
+
+		if ( textureHeader.NumTextures == 0 && loadFile?.Invoke( $"{name[..^4]}t.mdl" ) is { } textureFile )
+		{
+			textureData = textureFile;
+
+			using var headerReader = new BinaryReader( new MemoryStream( textureFile ) );
+			textureHeader = new Header( headerReader );
+		}
+
+		using var textureReader = new BinaryReader( new MemoryStream( textureData ) );
+
+		return Read( textureReader, textureHeader.TextureIndex, textureHeader.NumTextures, r => new Texture( r ) );
+	}
+
+	private static string[] AnimationNames( SequenceDesc[] sequences, Sandbox.Model renderModel )
+	{
+		var available = new HashSet<string>( StringComparer.OrdinalIgnoreCase );
+
+		for ( var i = 0; i < (renderModel?.AnimationCount ?? 0); i++ )
+			available.Add( renderModel.GetAnimationName( i ) );
+
+		var used = new HashSet<string>( StringComparer.OrdinalIgnoreCase );
+
+		foreach ( var sequence in sequences )
+		{
+			if ( !string.IsNullOrWhiteSpace( sequence.Label ) )
+				used.Add( sequence.Label );
+		}
+
+		var seen = new HashSet<string>( StringComparer.OrdinalIgnoreCase );
+		var names = new string[sequences.Length];
+
+		for ( var i = 0; i < sequences.Length; i++ )
+		{
+			var label = sequences[i].Label;
+
+			if ( string.IsNullOrWhiteSpace( label ) )
+				continue;
+
+			var name = label;
+
+			if ( !seen.Add( label ) )
+			{
+				name = $"{label}_{i}";
+
+				while ( !used.Add( name ) )
+					name += "_";
+			}
+
+			names[i] = available.Contains( name ) ? name : null;
+		}
+
+		return names;
+	}
 
 	public int SequenceIndex( in SequenceDesc sequence )
 	{
@@ -108,6 +173,14 @@ public sealed class File
 			_sampler.GameObject.Destroy();
 
 		_sampler = null;
+
+		foreach ( var sampler in _blendSamplers.Values )
+		{
+			if ( sampler.IsValid() )
+				sampler.GameObject.Destroy();
+		}
+
+		_blendSamplers.Clear();
 	}
 
 	public void Sample( in SequenceDesc sequence, int blend, float frame, Vector3[] positions, Rotation[] rotations )
@@ -126,19 +199,51 @@ public sealed class File
 			_sampler.PlaybackRate = 0f;
 			_sampler.Sequence.Looping = false;
 			_sampler.Sequence.Blending = false;
-			_animation = -1;
+			_animation = null;
 		}
 
 		var scene = _sampler.SceneModel;
 
 		scene.RenderingEnabled = false;
 
-		var animation = _animationIndex[SequenceIndex( sequence )] + blend;
+		var index = SequenceIndex( sequence );
+
+		if ( Synthetic && blend > 0 && BlendSampler( index ) is { } blendSampler )
+		{
+			blendSampler.Animation.Parameters.Set( $"time_{_animationNames[index]}", sequence.NumFrames > 1 ? frame / (sequence.NumFrames - 1) : 0f );
+			blendSampler.Animation.Parameters.Set( "aim_pitch", 1f );
+			blendSampler.SceneModel.Update( 0f );
+
+			for ( var i = 0; i < Bones.Length; i++ )
+			{
+				var local = blendSampler.SceneModel.GetParentSpaceBone( i );
+
+				positions[i] = local.Position;
+				rotations[i] = local.Rotation;
+			}
+
+			return;
+		}
+
+		var animation = Synthetic ? _animationNames[index] : _renderModel.GetAnimationName( _animationIndex[index] + blend );
+
+		if ( animation is null )
+		{
+			for ( var i = 0; i < Bones.Length; i++ )
+			{
+				var value = Bones[i].Value;
+
+				positions[i] = new Vector3( value[0], value[1], value[2] );
+				rotations[i] = BoneSetup.AngleQuaternion( new Vector3( value[3], value[4], value[5] ) );
+			}
+
+			return;
+		}
 
 		if ( animation != _animation )
 		{
 			_animation = animation;
-			_sampler.Sequence.Name = _renderModel.GetAnimationName( animation );
+			_sampler.Sequence.Name = animation;
 		}
 
 		_sampler.Sequence.Time = sequence.Fps > 0f && frame > 0f ? frame / sequence.Fps : 0f;
@@ -152,6 +257,45 @@ public sealed class File
 			positions[i] = local.Position;
 			rotations[i] = local.Rotation;
 		}
+	}
+
+	private SkinnedModelRenderer BlendSampler( int index )
+	{
+		if ( _blendSamplers.TryGetValue( index, out var sampler ) && (sampler is null || sampler.IsValid()) )
+			return sampler;
+
+		_blendSamplers[index] = null;
+
+		ref readonly var sequence = ref Sequences[index];
+
+		if ( sequence.NumBlends != 2 || sequence.BlendType[0] != MotionFlags.XR || _animationNames[index] is not { } name )
+			return null;
+
+		var graphIndex = 0;
+
+		for ( var i = 0; i < index; i++ )
+		{
+			if ( _animationNames[i] is not null )
+				graphIndex++;
+		}
+
+		if ( Sandbox.Animation.Graph.Load( $"{_renderModel.ResourcePath}/npc-{graphIndex}--.ag" ) is not { } graph )
+			return null;
+
+		var gameObject = new GameObject( true, SamplerName )
+		{
+			Flags = GameObjectFlags.NotSaved | GameObjectFlags.Hidden | GameObjectFlags.DontDestroyOnLoad,
+			NetworkMode = NetworkMode.Never
+		};
+
+		sampler = gameObject.AddComponent<SkinnedModelRenderer>();
+		sampler.Model = _renderModel;
+		sampler.UseAnimGraph = true;
+		sampler.Animation.Graph = graph;
+		sampler.Animation.Parameters.Set( "state", name );
+		sampler.SceneModel.RenderingEnabled = false;
+
+		return _blendSamplers[index] = sampler;
 	}
 
 	public ReadOnlySpan<byte> GetAnim( in SequenceDesc sequence )

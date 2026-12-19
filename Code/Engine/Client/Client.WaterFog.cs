@@ -17,7 +17,7 @@ partial class Client
 	private int _surfaceFrameCount;
 	private int _waterChain;
 
-	public Vector4 WaterFog => new( _waterFog.R / 255f, _waterFog.G / 255f, _waterFog.B / 255f, 1536 - (4 * _waterFog.Density) );
+	public Vector4 WaterFog => WorldFile.Faces.Length == 0 ? Vector4.Zero : new( _waterFog.R / 255f, _waterFog.G / 255f, _waterFog.B / 255f, 1536 - (4 * _waterFog.Density) );
 
 	private void LoadWaterPalettes()
 	{
@@ -31,7 +31,7 @@ partial class Client
 
 		for ( var i = 0; i < _waterPalettes.Length; i++ )
 		{
-			if ( world.TextureNames[i] is not { } name )
+			if ( world.TextureNames[i] is not { } name || !Bsp.File.IsTurbulent( name ) )
 				continue;
 
 			var palette = world.GetTexturePalette( i );

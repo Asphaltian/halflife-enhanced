@@ -95,18 +95,7 @@ partial class BoneSetup
 	{
 		_header.Sample( sequence, blend, f, pos, q );
 
-		var anim = _header.GetAnim( sequence )[(blend * _header.Bones.Length * AnimSize)..];
-
-		for ( var i = 0; i < _header.Bones.Length; i++ )
-		{
-			if ( !IsRecomputed( sequence, i ) )
-				continue;
-
-			var boneAnim = anim[(i * AnimSize)..];
-
-			q[i] = CalcBoneQuaternion( frame, s, _header.Bones[i], boneAnim );
-			pos[i] = CalcBonePosition( frame, s, _header.Bones[i], boneAnim );
-		}
+		RecomputeBones( pos, q, sequence, blend, frame, s );
 	}
 
 	public float[] ServerBoneTransform( int bone ) => _boneTransform[bone];

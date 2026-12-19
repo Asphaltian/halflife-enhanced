@@ -1,0 +1,23 @@
+header	valve/models/office_gibs.mdl	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+bone	Rectangle01	-1	0	-1	-1	-1	-1	-1	-1	-1.6117375	-0.3014875	0.80167246	0	0	-1.151333	0.003906369	0.003906369	0.003906369	1.1984591e-05	1.1984591e-05	4.7938363e-05
+bone	Rectangle02	-1	0	-1	-1	-1	-1	-1	-1	1.5359975	0.16544251	1.2645937	-0.157	-0	-0.223593	0.003906369	0.003906369	0.003906369	1.1984591e-05	1.1984591e-05	1.1984591e-05
+bone	Box01	-1	0	-1	-1	-1	-1	-1	-1	1.133685	-1.2213863	-0.8138237	0	0	-0.261667	0.003906369	0.003906369	0.003906369	1.1984591e-05	1.1984591e-05	1.1984591e-05
+hitbox	1	0	-6.87	-5.31	-1.87	6.88	5.41	0
+hitbox	2	0	-23.21	-23.2	0	17.32	23.12	3.6
+seqgroup	default		0	0
+sequence	idle	3e+01	0	0	0	1	0	868	0	0	0	0	0	0	0	-19.511625	-26.534176	-0.8138237	19.346415	17.92971	2.7861762	1	644	0	0	0	0	1	0	0	0	0	0	0	0
+bodypart	parts	16	1
+texture	paper1.bmp	0	16	24
+texture	paper2.bmp	0	16	24
+texture	paper3.bmp	0	20	26
+texture	paper4.bmp	0	16	24
+texture	paper5.bmp	0	32	24
+texture	paper6.bmp	0	32	24
+texture	paper7.bmp	0	32	48
+texture	binder1.bmp	0	32	23
+texture	binder2.bmp	0	32	23
+texture	binder3.bmp	0	16	16
+texture	null.bmp	0	8	7
+texture	filefolder1.bmp	0	16	16
+texture	filefront.bmp	0	76	79
+texture	slide1.bmp	0	32	16

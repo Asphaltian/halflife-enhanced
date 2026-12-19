@@ -1,0 +1,9 @@
+header	valve\models\w_gaussammo.mdl	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+bone	Box05	-1	0	-1	-1	-1	-1	-1	-1	0.05670975	6.452119	0.01209225	0	0	0	0.003906369	0.003906369	0.003906369	1.1984591e-05	1.1984591e-05	4.7938363e-05
+hitbox	0	0	-9.83	-13.31	0	9.8	0.85	10.11
+seqgroup	default		0	0
+sequence	idle	3e+01	0	0	0	1	0	588	0	0	0	0	0	0	0	-7.3021193	-9.773291	0.01209225	6.857882	9.85671	10.122092	1	388	0	0	0	0	1	0	0	0	0	0	0	0
+bodypart	body	1	1
+texture	boxside.bmp	0	64	32
+texture	boxtop.bmp	0	96	64
+texture	hinge.bmp	0	16	16

@@ -5,7 +5,7 @@ using Sandbox.Mounting;
 
 namespace GoldSrcMount;
 
-public sealed class HalfLifeMount : BaseGameMount
+public sealed class HalfLifeMount : BaseGameMount, IBrushModelHost
 {
 	internal const string MountIdent = "halflife";
 
@@ -31,6 +31,16 @@ public sealed class HalfLifeMount : BaseGameMount
 		FileSystem = context.GetFileSystem( AppId );
 		IsInstalled = FileSystem is not null;
 	}
+
+	bool IBrushModelHost.HasLightVolumes => true;
+
+	byte[] IBrushModelHost.ReadFile( string path ) => ReadFile( path );
+
+	char IBrushModelHost.FindTextureType( string name ) => FindTextureType( name );
+
+	string IBrushModelHost.FindSky( string name ) => FindSky( name );
+
+	MipTex IBrushModelHost.FindTexture( int index, MipTex texture, IEnumerable<string> wadFiles ) => texture.HasPixels ? texture : FindTexture( texture.Name, wadFiles );
 
 	internal byte[] ReadFile( string path )
 	{
@@ -84,7 +94,7 @@ public sealed class HalfLifeMount : BaseGameMount
 
 	internal string FindSky( string name )
 	{
-		if ( name.Length == 0 || FindFile( $"{SkyboxLoader.Directory}/{name}{SkyboxLoader.FirstSide}.tga" ) is not string file )
+		if ( name.Length == 0 || FindFile( $"{SkyModel.Directory}/{name}{SkyModel.FirstSide}.tga" ) is not string file )
 			return null;
 
 		return $"mount://{Ident}/{file[..file.LastIndexOf( '/' )]}/{name}.scene";
@@ -212,7 +222,7 @@ public sealed class HalfLifeMount : BaseGameMount
 
 					if ( SkyboxLoader.IsFirstSide( path ) )
 					{
-						var sky = path[..^(SkyboxLoader.FirstSide.Length + ext.Length)];
+						var sky = path[..^(SkyModel.FirstSide.Length + ext.Length)];
 
 						context.Add( ResourceType.Model, sky, new SkyboxLoader( Path.GetFileName( sky ) ) );
 						context.Add( ResourceType.Scene, sky, new SkyboxSceneLoader { Flags = ResourceFlags.DeveloperOnly } );

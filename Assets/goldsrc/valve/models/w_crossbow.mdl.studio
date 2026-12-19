@@ -1,0 +1,17 @@
+header	valve/models/w_crossbow.mdl	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+bone	Line01	-1	0	-1	-1	-1	-1	-1	-1	-0	-0.115646	0.235178	1.570796	0	-1.570796	0.003906369	0.003906369	0.003906369	2.371222e-05	1.1984591e-05	4.8921578e-05
+hitbox	0	0	-34.98	-19.62	-25.65	46.76	12.59	25.8
+seqgroup	default		0	0
+sequence	idle	3e+01	0	0	0	1	0	800	0	0	0	0	0	0	0	-34.864353	-25.800005	-19.384823	46.875645	25.649994	12.825178	1	388	0	0	0	0	1	0	0	0	0	0	0	0
+sequence	onside	3e+01	0	0	0	7	0	800	0	0	0	0	0	0	0	-36.3769	-19.109137	-0.18726777	44.93404	19.116726	37.232613	1	412	0	0	0	0	1	0	0	0	0	0	0	0
+bodypart	body	1	1
+texture	stock.bmp	0	100	64
+texture	world_shoulder.bmp	0	64	30
+texture	sightcyl.bmp	0	72	36
+texture	mechanismside.bmp	0	72	32
+texture	world_grip.bmp	0	68	16
+texture	world_slide.bmp	0	48	32
+texture	string.bmp	0	8	8
+texture	receiverside.bmp	0	64	16
+texture	bowCHROME.bmp	3	64	64
+texture	clip_side.bmp	0	32	64

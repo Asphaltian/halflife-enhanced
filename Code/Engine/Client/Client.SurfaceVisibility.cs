@@ -32,7 +32,7 @@ partial class Client
 
 	private void UpdateSurfaceVisibility()
 	{
-		if ( _surfaceVisibility is null || _worldViewLeaves.Count == 0 )
+		if ( _surfaceVisibility is not { Length: > 0 } || _worldViewLeaves.Count == 0 )
 			return;
 
 		if ( _worldViewLeaves.SetEquals( _surfaceVisibilityLeaves ) )

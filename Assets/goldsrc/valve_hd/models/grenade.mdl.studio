@@ -1,0 +1,7 @@
+header	c:\sierra\half-life\valve\models\grenade.mdl	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+bone	Cylinder01	-1	0	-1	-1	-1	-1	-1	-1	0	0	0	0	0	-3.1415923	0.003906369	0.003906369	0.003906369	1.1984591e-05	1.1984591e-05	4.7938363e-05
+hitbox	0	0	-2.94	-5.07	0	2.86	7.24	5.66
+seqgroup	default		0	0
+sequence	idle	3e+01	0	0	0	2	0	580	0	0	0	0	0	0	0	-5.0700016	-2.860002	0.14	7.2400002	2.9400015	5.66	1	388	0	0	0	0	1	0	0	0	0	0	0	0
+bodypart	studio	1	1
+texture	m4_grenade_ammo.BMP	0	64	64

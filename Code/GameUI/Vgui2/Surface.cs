@@ -51,7 +51,16 @@ public sealed class Surface( Vgui vgui )
 		if ( !forceReload && _textures.TryGetValue( name, out var texture ) )
 			return texture;
 
-		return _textures[name] = Server.FindMountPath( $"{name}.tga", ".vtex" ) is { } path ? Texture.Load( $"{path}.vtex" ) : LoadBitmap( $"{name}.bmp" );
+		if ( Server.FindMountPath( $"{name}.tga", ".vtex" ) is { } path )
+			return _textures[name] = Texture.Load( $"{path}.vtex" );
+
+		if ( LoadBitmap( $"{name}.bmp" ) is { } bitmap )
+			return _textures[name] = bitmap;
+
+		if ( Server.FindOverlayPath( $"{name}.png" ) is { } overlay )
+			return _textures[name] = Texture.LoadFromFileSystem( overlay, FileSystem.Mounted );
+
+		return _textures[name] = Server.UsingFacepunchMount ? StoreArt.Find( name ) : null;
 	}
 
 	private const int BitmapFileHeaderSize = 14;
@@ -211,7 +220,7 @@ public sealed class Surface( Vgui vgui )
 			_draws.Add( new HudDraw( HudDrawMode.Normal, null, x0, y0, x1 - x0, y1 - y0, 0, 0, _color, null ) );
 	}
 
-	public void DrawTexturedRect( Texture texture, int x0, int y0, int x1, int y1 )
+	public void DrawTexturedRect( Texture texture, int x0, int y0, int x1, int y1, bool additive = false )
 	{
 		if ( texture is null )
 			return;
@@ -222,7 +231,7 @@ public sealed class Surface( Vgui vgui )
 		y1 += _originY;
 
 		if ( x0 < _clipX1 && x1 > _clipX0 && y0 < _clipY1 && y1 > _clipY0 )
-			_draws.Add( new HudDraw( HudDrawMode.Stretch, texture, x0, y0, x1 - x0, y1 - y0, 0, 0, _color, Scissor( x0, y0, x1, y1 ) ) );
+			_draws.Add( new HudDraw( additive ? HudDrawMode.Additive : HudDrawMode.Stretch, texture, x0, y0, x1 - x0, y1 - y0, 0, 0, _color, Scissor( x0, y0, x1, y1 ) ) );
 	}
 
 	private SpriteRect? Scissor( int x0, int y0, int x1, int y1 )

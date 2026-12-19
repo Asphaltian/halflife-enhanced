@@ -1,0 +1,8 @@
+header	c:/sierra/half-life/valve/models/w_rpgammo.mdl	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+bone	Cylinder01	-1	0	-1	-1	-1	-1	-1	-1	0	0	0	0	0	0	0.003906369	0.003906369	0.003906369	1.1984591e-05	1.1984591e-05	4.7938363e-05
+hitbox	0	0	-4.16	-12.04	0	7.49	3.6	29.61
+seqgroup	default		0	0
+sequence	idle	3e+01	0	0	0	2	0	772	0	0	0	0	0	0	0	-3.6	-4.16	0	12.04	7.4900002	29.61	1	388	0	0	0	0	1	0	0	0	0	0	0	0
+sequence	capped	3e+01	0	0	0	2	0	772	0	0	0	0	0	0	0	-3.6	-4.16	0	12.04	7.4900002	29.61	1	404	0	0	0	0	1	0	0	0	0	0	0	0
+bodypart	body	1	1
+texture	rpg_ammo.BMP	0	128	128

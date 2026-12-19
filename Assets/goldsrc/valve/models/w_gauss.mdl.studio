@@ -1,0 +1,13 @@
+header	valve/models/w_gauss.mdl	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+bone	Box02	-1	0	-1	-1	-1	-1	-1	-1	0.764828	7.957106	5.339716	1.570796	0	-1.570796	0.003906369	0.003906369	0.003906369	3.300644e-05	1.1984591e-05	4.7938363e-05
+hitbox	0	0	-40.86	-9.77	-6.21	31.69	7.93	7.08
+seqgroup	default		0	0
+sequence	stayput	3e+01	0	0	0	1	0	792	0	0	0	0	0	0	0	-48.81711	-6.315181	-4.4302845	23.732895	6.974832	13.269716	1	388	0	0	0	0	1	0	0	0	0	0	0	0
+sequence	onside	3e+01	0	0	0	7	0	792	0	0	0	0	0	0	0	-48.81711	-8.1833105	-0.17764275	23.732897	9.047536	11.476211	1	412	0	0	0	0	1	0	0	0	0	0	0	0
+bodypart	body	1	1
+texture	body_side.bmp	0	128	64
+texture	body_rear.bmp	0	48	48
+texture	stock.bmp	0	96	32
+texture	rubbertube.bmp	0	16	32
+texture	barrelCHROME.bmp	3	64	64
+texture	bottle.bmp	0	24	55

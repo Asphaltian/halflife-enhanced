@@ -15,6 +15,29 @@ class SkyboxSceneLoader : SceneLoader<HalfLifeMount>
 
 class SkyboxLoader( string name ) : ResourceLoader<HalfLifeMount>
 {
+	private List<Material> _materials;
+
+	public static bool IsFirstSide( string path )
+	{
+		return path.EndsWith( $"{SkyModel.FirstSide}.tga", StringComparison.OrdinalIgnoreCase )
+			&& path[..(path.LastIndexOf( '/' ) + 1)].EndsWith( $"{SkyModel.Directory}/", StringComparison.OrdinalIgnoreCase );
+	}
+
+	protected override object Load()
+	{
+		_materials = [];
+
+		return SkyModel.Create( Path, LoadSide, _materials );
+	}
+
+	private (byte[] Pixels, int Width, int Height) LoadSide( string side )
+	{
+		return Host.FindFile( $"{SkyModel.Directory}/{name}{side}.tga" ) is string file ? TgaTextureLoader.Decode( Host.ReadFile( file ) ) : default;
+	}
+}
+
+static class SkyModel
+{
 	public const string Directory = "gfx/env";
 	public const string FirstSide = "rt";
 
@@ -37,39 +60,29 @@ class SkyboxLoader( string name ) : ResourceLoader<HalfLifeMount>
 
 	private static readonly Vector2[] Corners = [new( -1, -1 ), new( -1, 1 ), new( 1, 1 ), new( 1, -1 )];
 
-	private List<Material> _materials;
-
-	public static bool IsFirstSide( string path )
+	public static Model Create( string path, Func<string, (byte[] Pixels, int Width, int Height)> loadSide, List<Material> materials )
 	{
-		return path.EndsWith( $"{FirstSide}.tga", StringComparison.OrdinalIgnoreCase )
-			&& path[..(path.LastIndexOf( '/' ) + 1)].EndsWith( $"{Directory}/", StringComparison.OrdinalIgnoreCase );
-	}
-
-	protected override object Load()
-	{
-		var builder = Model.Builder.WithName( Path );
-		_materials = [];
+		var builder = Model.Builder.WithName( path );
+		var gamma = TextureUpload.TexGammaTable;
 
 		for ( var axis = 0; axis < StToVec.Length; axis++ )
 		{
 			var side = Sides[TexOrder[axis]];
-			if ( Host.FindFile( $"{Directory}/{name}{side}.tga" ) is not string file )
-				continue;
+			var (pixels, width, height) = loadSide( side );
 
-			var (pixels, width, height) = TgaTextureLoader.Decode( Host.ReadFile( file ) );
 			if ( pixels is null )
 				continue;
 
 			for ( var i = 0; i < pixels.Length; i += 4 )
 			{
-				pixels[i + 0] = SkyGamma( pixels[i + 0] );
-				pixels[i + 1] = SkyGamma( pixels[i + 1] );
-				pixels[i + 2] = SkyGamma( pixels[i + 2] );
+				pixels[i + 0] = SkyGamma( gamma, pixels[i + 0] );
+				pixels[i + 1] = SkyGamma( gamma, pixels[i + 1] );
+				pixels[i + 2] = SkyGamma( gamma, pixels[i + 2] );
 			}
 
-			var material = Material.Create( $"{Path}/{side}.vmat", "goldsrc_sky", false );
+			var material = Material.Create( $"{path}/{side}.vmat", "goldsrc_sky", false );
 			material.Set( "Color", Texture.Create( width, height ).WithData( pixels ).Finish() );
-			_materials.Add( material );
+			materials.Add( material );
 
 			var mesh = BrushModel.CreateMesh( material, [.. Corners.Select( x => MakeSkyVec( x.x, x.y, axis ) )], [0, 1, 2, 0, 2, 3] );
 			mesh.Bounds = BBox.FromPositionAndSize( Vector3.Zero, BoundsSize );
@@ -80,9 +93,9 @@ class SkyboxLoader( string name ) : ResourceLoader<HalfLifeMount>
 		return builder.Create();
 	}
 
-	private static byte SkyGamma( byte value )
+	private static byte SkyGamma( byte[] gamma, byte value )
 	{
-		return value < DitherLimit ? TextureUpload.TexGammaTable[TextureUpload.Dither( value )] : value;
+		return value < DitherLimit ? gamma[TextureUpload.Dither( value )] : value;
 	}
 
 	private static BrushModel.MapVertex MakeSkyVec( float s, float t, int axis )

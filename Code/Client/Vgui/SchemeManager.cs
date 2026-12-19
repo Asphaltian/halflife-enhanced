@@ -1,5 +1,6 @@
 using System;
 using GoldSrc;
+using GoldSrc.Facepunch;
 using GoldSrc.Vgui1;
 
 namespace HalfLife;
@@ -243,7 +244,7 @@ public sealed class SchemeManager
 					var fontRes = _xRes >= 1600 ? 1600 : _xRes >= 1280 ? 1280 : _xRes >= 1152 ? 1152 : _xRes >= 1024 ? 1024 : _xRes >= 800 ? 800 : 640;
 					var fontFileName = $"gfx\\vgui\\fonts\\{fontRes}_{current.SchemeName}.tga";
 
-					fontData = Server.ReadFile( fontFileName.Replace( '\\', '/' ) );
+					fontData = Server.ReadFile( fontFileName.Replace( '\\', '/' ) ) ?? FacepunchFonts.CreateSheet( fontFileName );
 
 					if ( fontData is null )
 						Con.Printf( $"Missing bitmap font: {fontFileName}\n" );

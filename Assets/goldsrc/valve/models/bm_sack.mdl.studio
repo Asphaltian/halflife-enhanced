@@ -1,0 +1,9 @@
+header	valve/models/bm_sack.mdl	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+bone	Big Mama01	-1	0	-1	-1	-1	-1	-1	-1	-1.990232	-0.103113	14.965989	0	0	0	0.003906369	0.003906369	0.003906369	1.1984591e-05	1.1984591e-05	1.1984591e-05
+hitbox	0	0	-41.6	-50.71	-19.45	41.6	47.26	20.47
+seqgroup	default		0	0
+sequence	idle1	3e+01	0	0	0	101	0	576	0	0	0	0	0	0	0	-43.59023	-50.81311	-4.4840117	39.609768	47.156887	35.43599	1	388	0	0	0	0	1	0	0	0	0	0	0	0
+bodypart	parts	1	1
+texture	sid1.bmp	0	84	105
+texture	bottom.bmp	0	64	60
+texture	aliengeneric3.bmp	0	56	53

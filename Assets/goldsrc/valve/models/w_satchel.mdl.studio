@@ -1,0 +1,11 @@
+header	valve/models/w_satchel.mdl	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+bone	Box05	-1	0	-1	-1	-1	-1	-1	-1	0	0	0	1.570796	0	-1.570796	0.003906369	0.003906369	0.003906369	4.7938393e-05	4.7917296e-05	9.587672e-05
+hitbox	0	0	-7.71	-7.55	-7.11	5.48	16.64	6.29
+seqgroup	default		0	0
+sequence	idle	3e+01	0	0	0	1	0	784	0	0	0	0	0	0	0	-7.709999	-6.290001	-0.20599827	5.480002	7.1100016	23.983997	1	388	0	0	0	0	1	0	0	0	0	0	0	0
+sequence	onback	3e+01	0	0	0	101	0	784	0	0	0	0	0	0	0	-7.5500007	-6.288617	-5.4834433	16.64	7.1088657	7.708362	1	408	0	0	0	0	1	0	0	0	0	0	0	0
+bodypart	studio	1	1
+texture	wrldsatchel.bmp	0	88	67
+texture	tag.bmp	0	36	16
+texture	radioside.bmp	0	24	40
+texture	black.bmp	0	8	5

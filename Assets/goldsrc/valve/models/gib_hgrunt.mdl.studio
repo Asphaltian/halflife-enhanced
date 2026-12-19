@@ -1,0 +1,11 @@
+header	valve/models/GIB_Hgrunt.mdl	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+bone	Grunt body	-1	0	-1	-1	-1	-1	-1	-1	-11.120155	-1.365697	3.911829	-1.57075	1.658061	-1.570763	0.003906369	0.003906369	0.003906369	1.1984591e-05	1.1984591e-05	4.7938363e-05
+hitbox	0	0	-5.77	-16.29	0	5.77	15.65	21.59
+seqgroup	default		0	0
+sequence	idle	3e+01	0	0	0	2	0	588	0	0	0	0	0	0	0	-14.433705	-8.6101675	-1.0568976	17.701128	10.469769	10.44595	1	388	0	0	0	0	1	0	0	0	0	0	0	0
+bodypart	studio	1	1
+texture	legfront.bmp	0	24	127
+texture	bootfront.bmp	0	24	50
+texture	bootside.bmp	0	60	64
+texture	footbottom.bmp	0	24	48
+texture	limbsection.bmp	0	56	77

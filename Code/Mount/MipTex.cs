@@ -16,12 +16,22 @@ class MipTex
 	public int Width { get; }
 	public int Height { get; }
 
-	public bool HasPixels => _pixels is not null;
+	public bool HasPixels => _pixels is not null || _rgba is not null;
 
 	public bool IsTransparent => Name.StartsWith( '{' );
 
 	private readonly byte[] _pixels;
 	private readonly byte[] _palette;
+	private readonly byte[] _rgba;
+
+	public MipTex( string name, int width, int height, byte[] rgba )
+	{
+		Name = name;
+		Width = width;
+		Height = height;
+
+		_rgba = rgba;
+	}
 
 	public MipTex( ReadOnlySpan<byte> data )
 	{
@@ -50,6 +60,9 @@ class MipTex
 
 	public byte[] GetPixels()
 	{
+		if ( _rgba is not null )
+			return _rgba.AsSpan().ToArray();
+
 		var transparent = IsTransparent;
 		var rgba = new byte[_pixels.Length * 4];
 

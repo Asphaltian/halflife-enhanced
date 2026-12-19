@@ -203,6 +203,14 @@ public sealed partial class SoundEngine
 		}
 
 		Array.Clear( _sentenceUsed );
+		_deferred.Clear();
+	}
+
+	public void Shutdown()
+	{
+		StopAllSounds();
+
+		_waves.Stop();
 	}
 
 	private bool PrepareStart( string caller, Sfx sfx, int entNum, ref int entChannel, float volume, ref int pitch, int flags, out int vol )
@@ -255,6 +263,9 @@ public sealed partial class SoundEngine
 	public void StartDynamicSound( int entNum, int entChannel, Sfx sfx, Vector3 origin, float volume, float attenuation, int flags, int pitch )
 	{
 		if ( sfx is null || NoSoundCvar != 0f )
+			return;
+
+		if ( DeferSentence( new DeferredSentence( false, entNum, entChannel, sfx, origin, volume, attenuation, flags, pitch ) ) )
 			return;
 
 		if ( !PrepareStart( DynamicCaller, sfx, entNum, ref entChannel, volume, ref pitch, flags, out var vol ) )
@@ -349,6 +360,9 @@ public sealed partial class SoundEngine
 	public void StartStaticSound( int entNum, int entChannel, Sfx sfx, Vector3 origin, float volume, float attenuation, int flags, int pitch )
 	{
 		if ( sfx is null )
+			return;
+
+		if ( DeferSentence( new DeferredSentence( true, entNum, entChannel, sfx, origin, volume, attenuation, flags, pitch ) ) )
 			return;
 
 		if ( !PrepareStart( StaticCaller, sfx, entNum, ref entChannel, volume, ref pitch, flags, out var vol ) )
@@ -461,6 +475,8 @@ public sealed partial class SoundEngine
 
 	public void StopSound( int entNum, int entChannel )
 	{
+		DropDeferredSentences( entNum, entChannel );
+
 		for ( var i = NumAmbients; i < _totalChannels; i++ )
 		{
 			if ( _channels[i].EntNum == entNum && _channels[i].EntChannel == entChannel )
@@ -596,6 +612,7 @@ public sealed partial class SoundEngine
 		_mixer.Reverb = simulation;
 
 		UpdateRoom();
+		StartDeferredSentences();
 
 		for ( var i = NumAmbients; i < _totalChannels; i++ )
 		{

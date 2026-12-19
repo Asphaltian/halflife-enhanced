@@ -147,7 +147,13 @@ partial class Client
 		StartResourceDownloading( "Verifying and downloading resources...\n", false );
 	}
 
-	private static bool FileMissing( string fileName ) => Server.FileSize( fileName ) is 0 or -1;
+	private static bool FileMissing( string fileName )
+	{
+		if ( Server.UsingFacepunchMount && Server.FileExists( fileName ) )
+			return false;
+
+		return Server.FileSize( fileName ) is 0 or -1;
+	}
 
 	private void StartResourceDownloading( string text, bool custom )
 	{
@@ -522,6 +528,7 @@ partial class Client
 		ClearBeams();
 		ClearDecals();
 		LoadSky();
+		LoadFacepunchWorld( world.Name );
 		InitLevel();
 		LoadWaterPalettes();
 		CreateLightVolume( world.Name );

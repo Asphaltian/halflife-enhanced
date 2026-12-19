@@ -18,6 +18,8 @@ public static class ModelCache
 			if ( model is not BrushModel brush )
 				continue;
 
+			brush.Mesh?.Dispose();
+
 			foreach ( var hull in brush.Hulls )
 				hull.Dispose();
 		}
@@ -44,6 +46,9 @@ public static class ModelCache
 
 	private static Model Load( string name )
 	{
+		if ( Server.UsingFacepunchMount && LoadMetadata( name ) is { } metadata )
+			return metadata;
+
 		if ( Server.LoadMountFile( name ) is not { } data )
 			return null;
 
@@ -70,5 +75,32 @@ public static class ModelCache
 			_known[brush.Name] = brush;
 
 		return models[0];
+	}
+
+	private static Model LoadMetadata( string name )
+	{
+		if ( Server.ReadMetadata( name ) is not { } metadata )
+			return null;
+
+		if ( name.EndsWith( ".mdl", StringComparison.OrdinalIgnoreCase ) )
+		{
+			var renderModel = Sandbox.Model.Load( $"{Server.GetMountPath( name )}.vmdl" );
+
+			var file = Studio.File.FromMetadata( name, metadata, renderModel );
+
+			Facepunch.FacepunchMaterials.Add( renderModel, file );
+
+			return new StudioModel
+			{
+				Name = name,
+				File = file,
+				RenderModel = renderModel
+			};
+		}
+
+		if ( name.EndsWith( ".spr", StringComparison.OrdinalIgnoreCase ) )
+			return SpriteModel.LoadMetadata( name, metadata, Server.GetMountPath( name ) );
+
+		return null;
 	}
 }

@@ -33,15 +33,22 @@ public sealed class BitmapImagePanel : Panel
 		_texture = Vgui.Surface.LoadImage( _textureName, true );
 	}
 
+	public void SetTexture( Texture texture )
+	{
+		_textureName = "";
+		_texture = texture;
+		_usedTexture = true;
+	}
+
 	public void ForceReload()
 	{
-		if ( _usedTexture )
+		if ( _usedTexture && _textureName.Length != 0 )
 			_texture = Vgui.Surface.LoadImage( _textureName, true );
 	}
 
 	public override void PaintBackground()
 	{
-		if ( _textureName.Length == 0 )
+		if ( _textureName.Length == 0 && _texture is null )
 			return;
 
 		if ( !_usedTexture )

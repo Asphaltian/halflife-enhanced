@@ -54,7 +54,7 @@ public sealed class TempEntRenderer : Component
 
 		var blend = temp.RenderMode == RenderMode.Normal ? 255 : (int)temp.RenderAmt;
 
-		_renderer.Enabled = blend > 0;
+		_renderer.Enabled = blend > 0 && _renderer.Model is not null;
 
 		if ( !_renderer.Enabled || model is not SpriteModel )
 			_spriteNextView.Hide();
@@ -91,7 +91,7 @@ public sealed class TempEntRenderer : Component
 			drawn = DrawStudio( client, studio.File, temp, blend );
 		}
 
-		_translucentMaterials.Apply( _renderer, translucent && model is not SpriteModel );
+		_translucentMaterials.Apply( _renderer, model is SpriteModel ? RenderMode.Normal : temp.RenderMode );
 
 		if ( _renderer.SceneObject is not { } sceneObject )
 			return;

@@ -220,8 +220,11 @@ partial class Server
 
 	public static byte[] LoadMountFile( string fileName )
 	{
+		if ( UsingFacepunchMount && Facepunch.FacepunchMap.Find( fileName ) is { } map )
+			return map.Bsp;
+
 		var task = MountUtility.FindLoader( GetMountPath( fileName ) )?.GetOrCreate();
 
-		return task is { IsCompletedSuccessfully: true } ? task.Result as byte[] : null;
+		return task is { IsCompletedSuccessfully: true } && task.Result is byte[] data ? data : ReadOverlayFile( fileName );
 	}
 }

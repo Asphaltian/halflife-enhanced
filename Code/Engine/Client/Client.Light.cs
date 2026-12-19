@@ -61,6 +61,7 @@ partial class Client
 		Scene.RenderAttributes.Set( "HasLightStyleValues", 1f );
 
 		UpdateLightVolume();
+		UpdateFacepunchLightStyles();
 	}
 
 	public StudioLight StudioDynamicLight( Effects effects, RenderFx renderFx, int lightMultiplier, Vector3 origin, int modelFlags )
@@ -87,9 +88,8 @@ partial class Client
 		{
 			var skyVector = new Vector3( _moveVars.SkyVecX, _moveVars.SkyVecY, _moveVars.SkyVecZ );
 			var end = origin - (skyVector * 8192f);
-			var surface = WorldFile.Nodes.Length == 0 ? -1 : WorldFile.SurfaceAtPoint( 0, upOrigin, end );
 
-			if ( (modelFlags & StudioFlagSkyLight) != 0 || (surface >= 0 && (WorldFile.SurfaceFlags[surface] & Bsp.File.SurfaceDrawSky) != 0) )
+			if ( (modelFlags & StudioFlagSkyLight) != 0 || SkyAtPoint( upOrigin, end ) )
 			{
 				red = (int)_moveVars.SkyColorR;
 				green = (int)_moveVars.SkyColorG;
@@ -195,6 +195,16 @@ partial class Client
 		return light;
 	}
 
+	private bool SkyAtPoint( Vector3 start, Vector3 end )
+	{
+		if ( _facepunchWorld.Count > 0 )
+			return FacepunchSkyAtPoint( start, end );
+
+		var surface = WorldFile.Nodes.Length == 0 ? -1 : WorldFile.SurfaceAtPoint( 0, start, end );
+
+		return surface >= 0 && (WorldFile.SurfaceFlags[surface] & Bsp.File.SurfaceDrawSky) != 0;
+	}
+
 	private float Gradient( Vector3 start, Vector3 end )
 	{
 		var (red, green, blue) = LightVec( start, end );
@@ -204,6 +214,9 @@ partial class Client
 
 	public (int Red, int Green, int Blue) LightVec( Vector3 start, Vector3 end )
 	{
+		if ( _facepunchWorld.Count > 0 )
+			return FacepunchLightVec( start, end );
+
 		if ( WorldFile.Lighting.Length == 0 )
 			return (255, 255, 255);
 

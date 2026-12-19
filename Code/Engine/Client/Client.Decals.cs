@@ -122,6 +122,12 @@ partial class Client
 			return;
 		}
 
+		if ( FacepunchWorld )
+		{
+			FacepunchDecalShoot( textureIndex, entityIndex, brush, entity, position, (flags & DecalFlags.Custom) == DecalFlags.Custom ? flags : flags | DecalFlags.ClipTest );
+			return;
+		}
+
 		_decalPosition = position;
 
 		var node = WorldFile.Models[0].HeadNode[0];
@@ -314,6 +320,8 @@ partial class Client
 
 	private void DecalRemoveAll( int texture )
 	{
+		FacepunchDecalRemoveAll( texture );
+
 		foreach ( var decal in _decalPool )
 		{
 			if ( decal is null || decal.Texture != texture )
@@ -385,6 +393,9 @@ partial class Client
 
 	public List<DecalEntry> DecalListCreate()
 	{
+		if ( FacepunchWorld )
+			return FacepunchDecalListCreate();
+
 		var list = new List<DecalEntry>();
 
 		foreach ( var decal in _decalPool )
@@ -423,6 +434,7 @@ partial class Client
 			decalObject.Delete();
 
 		Array.Clear( _decalPool );
+		ClearFacepunchDecals();
 
 		_surfaceDecals.Clear();
 		_dirtyDecalEntities.Clear();
@@ -559,6 +571,13 @@ partial class Client
 
 	public void SetDecalState( int entityIndex, bool visible, RenderMode renderMode, float blend, Transform transform )
 	{
+		if ( FacepunchWorld )
+		{
+			_decalStates[entityIndex] = (visible, renderMode, blend, transform);
+			FacepunchDecalStates( entityIndex, visible, renderMode, blend );
+			return;
+		}
+
 		if ( UpdateDecalState( entityIndex, visible, renderMode, blend, transform ) is { } decalObject )
 			AddDecalCommands( decalObject );
 	}
@@ -625,7 +644,7 @@ partial class Client
 
 		material = Material.Create( $"decal_{texture}", "goldsrc_lightmapped" );
 		material.SetFeature( "F_DECAL", 1 );
-		material.Set( "Color0", texture < 0 ? CustomDecalTexture( ~texture ) : Texture.Load( Server.GetMountPath( $"decals/{texture}.vtex" ) ) );
+		material.Set( "Color0", texture < 0 ? CustomDecalTexture( ~texture ) : DecalWad.LoadTexture( texture ) );
 
 		for ( var i = 0; i < Face.MaxLightmaps; i++ )
 			material.Set( $"Lightmap{i}", _lightmaps[i] );

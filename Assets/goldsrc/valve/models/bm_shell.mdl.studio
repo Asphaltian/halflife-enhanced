@@ -1,0 +1,12 @@
+header	valve/models/bm_shell.mdl	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+bone	Big Mama	-1	0	-1	-1	-1	-1	-1	-1	2.135189	3.67089	15.636711	0	0	0	0.003906369	0.003906369	0.003906369	1.1984591e-05	1.1984591e-05	1.1984591e-05
+hitbox	0	0	-82.64	-77.65	-34.86	82.46	78.19	39.05
+seqgroup	default		0	0
+sequence	idle1	3e+01	0	0	0	101	0	576	0	0	0	0	0	0	0	-80.50481	-73.97911	-19.22329	84.595184	81.86089	54.68671	1	388	0	0	0	0	1	0	0	0	0	0	0	0
+bodypart	parts	1	1
+texture	sid1.bmp	0	168	58
+texture	aliengeneric3.bmp	0	80	80
+texture	top1.bmp	0	128	120
+texture	crown.bmp	0	128	14
+texture	crown2.bmp	0	200	24
+texture	leg1.bmp	0	4	88

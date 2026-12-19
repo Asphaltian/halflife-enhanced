@@ -248,7 +248,7 @@ partial class Client
 	private Texture CustomDecalTexture( int player )
 	{
 		if ( PlayerCustomization( player ) is not { Info: { } wad, Buffer: { } buffer } customization || wad.CacheGet( buffer, customization.UserData1 ) is not { } image )
-			return Texture.Load( Server.GetMountPath( "decals/0.vtex" ) );
+			return DecalWad.LoadTexture( 0 );
 
 		return image.Texture ??= CreateCustomDecalTexture( image );
 	}
@@ -259,11 +259,6 @@ partial class Client
 		var last = (image.Palette.Length / 3 - 1) * 3;
 		var pixels = new byte[count * 4];
 
-		Span<byte> table = stackalloc byte[256];
-
-		for ( var i = 0; i < table.Length; i++ )
-			table[i] = (byte)Math.Clamp( (int)(Math.Pow( i / 255.0, _uploadTexGamma / _uploadGamma ) * 255.0), 0, 255 );
-
 		for ( var i = 0; i < count; i++ )
 		{
 			var index = image.Pixels[i];
@@ -273,105 +268,14 @@ partial class Client
 
 			var color = image.AlphaTest ? index * 3 : last;
 
-			pixels[(i * 4) + 0] = table[image.Palette[color + 0]];
-			pixels[(i * 4) + 1] = table[image.Palette[color + 1]];
-			pixels[(i * 4) + 2] = table[image.Palette[color + 2]];
+			pixels[(i * 4) + 0] = image.Palette[color + 0];
+			pixels[(i * 4) + 1] = image.Palette[color + 1];
+			pixels[(i * 4) + 2] = image.Palette[color + 2];
 			pixels[(i * 4) + 3] = image.AlphaTest ? (byte)255 : index;
 		}
 
-		BlendTransparentPixels( pixels, image.Width, image.Height );
+		GoldSrcMount.TextureUpload.ApplyGamma( pixels, image.Width, image.Height, GoldSrcMount.TextureType.AlphaGradient );
 
-		var levels = new List<byte[]> { pixels };
-		var size = pixels.Length;
-		var width = image.Width;
-		var height = image.Height;
-
-		while ( width > 1 || height > 1 )
-		{
-			var level = MipMap( levels[^1], width, height );
-
-			width = Math.Max( 1, width >> 1 );
-			height = Math.Max( 1, height >> 1 );
-			size += level.Length;
-
-			levels.Add( level );
-		}
-
-		var data = new byte[size];
-		var position = 0;
-
-		for ( var i = levels.Count - 1; i >= 0; i-- )
-		{
-			levels[i].CopyTo( data, position );
-
-			position += levels[i].Length;
-		}
-
-		return Texture.Create( image.Width, image.Height ).WithData( data ).WithMips( levels.Count ).Finish();
-	}
-
-	private static byte[] MipMap( byte[] source, int width, int height )
-	{
-		var stride = width * 4;
-		var rows = height >> 1;
-		var result = new byte[Math.Max( 1, width >> 1 ) * Math.Max( 1, height >> 1 ) * 4];
-		var input = 0;
-		var output = 0;
-
-		for ( var i = 0; i < rows; i++, input += stride )
-		{
-			for ( var j = 0; j < stride; j += 8, output += 4, input += 8 )
-			{
-				for ( var channel = 0; channel < 4; channel++ )
-					result[output + channel] = (byte)((source[input + channel] + source[input + 4 + channel] + source[input + stride + channel] + source[input + stride + 4 + channel]) >> 2);
-			}
-		}
-
-		return result;
-	}
-
-	private static void BlendTransparentPixels( byte[] pixels, int width, int height )
-	{
-		for ( var y = 0; y < height; y++ )
-		{
-			for ( var x = 0; x < width; x++ )
-			{
-				var pixel = ((y * width) + x) * 4;
-
-				if ( BitConverter.ToUInt32( pixels, pixel ) != 0 )
-					continue;
-
-				var red = 0;
-				var green = 0;
-				var blue = 0;
-				var count = 0;
-
-				for ( var i = x - 1; i <= x + 1; i++ )
-				{
-					for ( var j = y - 1; j <= y + 1; j++ )
-					{
-						if ( i < 0 || i >= width || j < 0 || j >= height )
-							continue;
-
-						var source = ((j * width) + i) * 4;
-
-						if ( pixels[source + 3] == 0 )
-							continue;
-
-						red += pixels[source + 0];
-						green += pixels[source + 1];
-						blue += pixels[source + 2];
-						count++;
-					}
-				}
-
-				if ( count == 0 )
-					count = 1;
-
-				pixels[pixel + 0] = (byte)(red / count);
-				pixels[pixel + 1] = (byte)(green / count);
-				pixels[pixel + 2] = (byte)(blue / count);
-			}
-		}
+		return GoldSrcMount.TextureUpload.CreateTexture( pixels, image.Width, image.Height );
 	}
 }

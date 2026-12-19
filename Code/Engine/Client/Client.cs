@@ -1,8 +1,9 @@
 using System;
+using System.Threading.Tasks;
 
 namespace GoldSrc;
 
-public sealed partial class Client : GameObjectSystem<Client>, ISceneStartup
+public sealed partial class Client : GameObjectSystem<Client>, ISceneStartup, ISceneLoadingEvents
 {
 	private const double MaxFrameRate = 100.0;
 	private const double CommandTime = 1.0 / (MaxFrameRate + 0.5);
@@ -114,6 +115,7 @@ public sealed partial class Client : GameObjectSystem<Client>, ISceneStartup
 		if ( _state != ClientState.Dedicated )
 		{
 			CdAudio.Shutdown();
+			Sound?.Shutdown();
 			ClientDll.Unload( this );
 		}
 
@@ -127,9 +129,11 @@ public sealed partial class Client : GameObjectSystem<Client>, ISceneStartup
 
 		ClearLightVolume();
 		ClearSky();
+		ClearFacepunchWorld();
 		ClearRagdolls();
 		ModelCache.Clear();
 		TranslucentMaterials.Clear();
+		PlayerSkins.Clear();
 		_vguiApp?.Release();
 
 		_dynamicLightTexture?.Dispose();
@@ -139,6 +143,8 @@ public sealed partial class Client : GameObjectSystem<Client>, ISceneStartup
 
 		base.Dispose();
 	}
+
+	Task ISceneLoadingEvents.OnLoad( Scene scene, SceneLoadOptions options ) => _inert ? Task.CompletedTask : Server.MountContent();
 
 	void ISceneStartup.OnHostPreInitialize( SceneFile scene )
 	{
@@ -476,7 +482,9 @@ public sealed partial class Client : GameObjectSystem<Client>, ISceneStartup
 		UpdateEnhancements( camera );
 		BeginDecalCommands( camera );
 
-		Scene.RenderAttributes.Set( "Fog", _waterLevel > 2 ? WaterFog : Vector4.Zero );
+		var fog = _waterLevel > 2 ? WaterFog : Vector4.Zero;
+
+		Scene.RenderAttributes.Set( "Fog", fog );
 		Scene.RenderAttributes.Set( "ClientTime", (float)ClientTime );
 		Scene.RenderAttributes.Set( "WaterSides", WaterSides );
 

@@ -10,7 +10,7 @@ class BrushModelLoader( BrushModel brushModel, int subModel ) : ResourceLoader<H
 	protected override object Load() => brushModel.CreateSubModel( subModel, Path );
 }
 
-partial class BrushModel( HalfLifeMount host, string path )
+partial class BrushModel( IBrushModelHost host, string path )
 {
 	private static readonly Sandbox.Diagnostics.Logger Log = new( "BrushModel" );
 
@@ -53,18 +53,20 @@ partial class BrushModel( HalfLifeMount host, string path )
 			.Select( x => Path.GetFileName( x.Replace( '\\', '/' ) ) )
 			.ToArray();
 
-		_mipTextures = [.. _file.Textures.Select( x => x is null || x.HasPixels ? x : FindTexture( x.Name, wadFiles ) )];
+		_mipTextures = [.. _file.Textures.Select( ( x, i ) => x is null ? x : FindTexture( i, x, wadFiles ) )];
 
 		FindTextureFrames();
 		BuildLightmaps();
-		BuildLightVolume();
+
+		if ( host.HasLightVolumes )
+			BuildLightVolume();
 	}
 
-	private MipTex FindTexture( string name, string[] wadFiles )
+	private MipTex FindTexture( int index, MipTex texture, string[] wadFiles )
 	{
-		var mipTex = host.FindTexture( name, wadFiles );
+		var mipTex = host.FindTexture( index, texture, wadFiles );
 		if ( mipTex is null )
-			Log.Warning( $"{path}: texture '{name}' not found" );
+			Log.Warning( $"{path}: texture '{texture.Name}' not found" );
 
 		return mipTex;
 	}
@@ -82,6 +84,10 @@ partial class BrushModel( HalfLifeMount host, string path )
 		{
 			var faceIndex = bspModel.FirstFace + i;
 			var face = _file.Faces[faceIndex];
+
+			if ( face.NumEdges < 3 )
+				continue;
+
 			var texInfo = _file.TexInfos[face.TexInfo];
 			var flags = GetSurfaceFlags( face );
 
@@ -169,7 +175,7 @@ partial class BrushModel( HalfLifeMount host, string path )
 	private bool HasLightmap( in Bsp.Face face )
 	{
 		var flags = GetSurfaceFlags( face );
-		if ( flags.HasFlag( SurfaceFlags.DrawSky ) || flags.HasFlag( SurfaceFlags.DrawTurb ) )
+		if ( face.NumEdges == 0 || flags.HasFlag( SurfaceFlags.DrawSky ) || flags.HasFlag( SurfaceFlags.DrawTurb ) )
 			return false;
 
 		return !flags.HasFlag( SurfaceFlags.DrawTiled ) || !IsSpecial( _file.TexInfos[face.TexInfo] );

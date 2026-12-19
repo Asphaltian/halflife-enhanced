@@ -16,6 +16,68 @@ public static class LogoFile
 	private const int WadHeaderSize = 12;
 	private const int LumpInfoSize = 32;
 	private const byte TypeMipTex = 0x40;
+	private const ushort BitmapMagic = 0x4d42;
+	private const int BitmapFileHeaderSize = 14;
+	private const int BitmapInfoHeaderSize = 40;
+	private const string SpraypaintDirectory = "textures/spraypaint";
+	private const string DefaultDecalName = "pldecal";
+
+	public static List<string> Find()
+	{
+		if ( !Server.UsingFacepunchMount )
+			return Server.FindFiles( "logos", ".bmp" );
+
+		var found = new List<string>();
+
+		foreach ( var fileName in Server.FindFiles( SpraypaintDirectory, ".vtex" ) )
+		{
+			var name = Path.GetFileNameWithoutExtension( fileName ).ToLowerInvariant();
+
+			if ( name != DefaultDecalName )
+				found.Add( $"{name}.bmp" );
+		}
+
+		return found;
+	}
+
+	public static byte[] Read( string name )
+	{
+		if ( !Server.UsingFacepunchMount )
+			return Server.ReadFile( $"logos/{name}.bmp" );
+
+		if ( Server.FindMountPath( $"{SpraypaintDirectory}/{name}", ".vtex" ) is not { } path || Texture.Load( $"{path}.vtex" ) is not { IsError: false } texture )
+			return null;
+
+		var pixels = texture.GetPixels();
+		var offset = BitmapFileHeaderSize + BitmapPixelOffset;
+
+		using var stream = new MemoryStream();
+		using var writer = new BinaryWriter( stream );
+
+		writer.Write( BitmapMagic );
+		writer.Write( offset + pixels.Length );
+		writer.Write( 0 );
+		writer.Write( offset );
+		writer.Write( BitmapInfoHeaderSize );
+		writer.Write( texture.Width );
+		writer.Write( texture.Height );
+		writer.Write( (short)1 );
+		writer.Write( (short)8 );
+		writer.Write( new byte[BitmapInfoHeaderSize - 16] );
+
+		for ( var i = 0; i < PaletteSize; i++ )
+			writer.Write( i * 0x010101 );
+
+		for ( var y = texture.Height - 1; y >= 0; y-- )
+		{
+			for ( var x = 0; x < texture.Width; x++ )
+				writer.Write( pixels[(y * texture.Width) + x].r );
+		}
+
+		writer.Flush();
+
+		return stream.ToArray();
+	}
 
 	private static int GrabMip( byte[] bitmap, byte[] lump, byte red, byte green, byte blue, out int width, out int height )
 	{

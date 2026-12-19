@@ -27,6 +27,7 @@ public sealed class ViewEntity : Component
 
 	private readonly BoneOutput _boneOutput = new();
 	private SkinnedModelRenderer _renderer;
+	private readonly TranslucentMaterials _translucentMaterials = new();
 	private Sandbox.Model _renderModel;
 	private EntityState _state;
 	private LatchedVars _latched = new() { PrevController = new byte[4] };
@@ -108,6 +109,7 @@ public sealed class ViewEntity : Component
 		light.Apply( _renderer.Attributes );
 		_renderer.Attributes.SetCombo( "D_RENDER_MODE", (int)RenderMode.Normal );
 		_renderer.Attributes.Set( "NoFog", 1f );
+		_translucentMaterials.Apply( _renderer, RenderMode.Normal );
 		_renderer.Attributes.Set( "Blend", 1f );
 		_renderer.Attributes.Set( "DepthRange", ViewModelDepthRange );
 

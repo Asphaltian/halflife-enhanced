@@ -1,0 +1,8 @@
+header	valve/models/rpgrocket.mdl	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+bone	Line01	-1	0	-1	-1	-1	-1	-1	-1	0	0	0	1.570796	0	1.570796	0.003906369	0.003906369	0.003906369	1.1984591e-05	1.1984591e-05	4.7938367e-05
+hitbox	0	0	-14.18	-2.84	-2.84	0.02	2.84	2.84
+seqgroup	default		0	0
+sequence	idle	15	1	0	0	1	0	580	0	0	0	0	0	0	0	-0.020000389	-2.8400004	-2.84	14.18	2.8399994	2.84	1	388	0	0	0	0	1	0	0	0	0	0	0	0
+bodypart	body	1	1
+texture	rocket.bmp	0	108	98
+texture	rocketmotor.bmp	0	32	32

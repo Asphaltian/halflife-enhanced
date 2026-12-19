@@ -115,6 +115,7 @@ partial class Client
 		_visibleEntities.Clear();
 
 		ClearSky();
+		ClearFacepunchWorld();
 		ClearRagdolls();
 		_beamEntities.Clear();
 

@@ -1,0 +1,11 @@
+header	valve/models/w_battery.mdl	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+bone	Cylinder02	-1	0	-1	-1	-1	-1	-1	-1	-0.1032044	-0.057281896	9.196705	0	0	0	0.003906369	0.003906369	0.003906369	1.1984591e-05	1.1984591e-05	4.7938363e-05
+hitbox	0	0	-5.15	-5.15	-9.2	5.15	5.15	9.2
+seqgroup	default		0	0
+sequence	idle	3e+01	0	0	0	1	0	588	0	0	0	0	0	0	0	-5.092718	-5.253205	-0.0032949448	5.207282	5.046796	18.396706	1	388	0	0	0	0	1	0	0	0	0	0	0	0
+bodypart	studio	1	1
+texture	batside.bmp	0	116	152
+texture	battop.bmp	0	16	15
+texture	batpanel.bmp	0	28	25
+texture	grey.bmp	0	44	20
+texture	batcontact.bmp	0	20	22

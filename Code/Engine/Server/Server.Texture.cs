@@ -32,8 +32,8 @@ partial class Server
 			}
 		}
 
-		if ( WorldModel.Nodes.Length == 0 )
-			return null;
+		if ( WorldModel.Faces.Length == 0 )
+			return Facepunch.FacepunchSurfaces.TextureName( ((edict is null ? WorldBrushModel : GetModel( edict.ModelIndex )) as BrushModel)?.Mesh, start, end );
 
 		var face = WorldModel.SurfaceAtPoint( firstNode, start, end );
 		return face < 0 ? null : WorldModel.GetTextureName( WorldModel.Faces[face] );

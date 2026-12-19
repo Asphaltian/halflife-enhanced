@@ -378,7 +378,7 @@ partial class Client
 	private void DrawTracers( Vector3 viewOrigin, Vector3 forward, Vector3 right, Vector3 up, float tanHalfX, float tanHalfY, float frameTime )
 	{
 		if ( _tracerMeshes[_drawView] is not { IsValid: true } )
-			_tracerMeshes[_drawView] = new DynamicMesh( Scene.SceneWorld, "tracers", MaxParticles * 6, Texture.Load( Server.GetMountPath( "sprites/dot.spr/0.vtex" ) ), true, _drawView );
+			_tracerMeshes[_drawView] = new DynamicMesh( Scene.SceneWorld, "tracers", MaxParticles * 6, SpriteModel.FrameTexture( "sprites/dot.spr", 0 ), true, _drawView );
 
 		var tracerMesh = _tracerMeshes[_drawView];
 

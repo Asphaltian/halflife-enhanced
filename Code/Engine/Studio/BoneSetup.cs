@@ -239,6 +239,27 @@ public sealed partial class BoneSetup
 
 		_header.Sample( sequence, blend, f, pos, q );
 
+		RecomputeBones( pos, q, sequence, blend, frame, s );
+
+		if ( (sequence.MotionType & MotionFlags.X) != 0 )
+			pos[sequence.MotionBone].x = 0f;
+
+		if ( (sequence.MotionType & MotionFlags.Y) != 0 )
+			pos[sequence.MotionBone].y = 0f;
+
+		if ( (sequence.MotionType & MotionFlags.Z) != 0 )
+			pos[sequence.MotionBone].z = 0f;
+	}
+
+	private void RecomputeBones( Vector3[] pos, Rotation[] q, in SequenceDesc sequence, int blend, int frame, float s )
+	{
+		if ( _header.Synthetic )
+		{
+			_header.MotionTrack( sequence, blend, frame, s, pos );
+			AdjustControlledBones( pos, q );
+			return;
+		}
+
 		var anim = _header.GetAnim( sequence )[(blend * _header.Bones.Length * AnimSize)..];
 
 		for ( var i = 0; i < _header.Bones.Length; i++ )
@@ -251,15 +272,67 @@ public sealed partial class BoneSetup
 			q[i] = CalcBoneQuaternion( frame, s, _header.Bones[i], boneAnim );
 			pos[i] = CalcBonePosition( frame, s, _header.Bones[i], boneAnim );
 		}
+	}
 
-		if ( (sequence.MotionType & MotionFlags.X) != 0 )
-			pos[sequence.MotionBone].x = 0f;
+	private void AdjustControlledBones( Vector3[] pos, Rotation[] q )
+	{
+		for ( var i = 0; i < _header.Bones.Length; i++ )
+		{
+			if ( !_header.IsControlled( i ) )
+				continue;
 
-		if ( (sequence.MotionType & MotionFlags.Y) != 0 )
-			pos[sequence.MotionBone].y = 0f;
+			var controller = _header.Bones[i].BoneController;
 
-		if ( (sequence.MotionType & MotionFlags.Z) != 0 )
-			pos[sequence.MotionBone].z = 0f;
+			for ( var j = 0; j < 3; j++ )
+			{
+				if ( controller[j] != -1 )
+					pos[i][j] += _adj[controller[j]];
+			}
+
+			if ( controller[4] != -1 )
+			{
+				var angles = QuaternionAngles( q[i] );
+
+				for ( var j = 0; j < 3; j++ )
+				{
+					if ( controller[j + 3] != -1 )
+						angles[j] += _adj[controller[j + 3]];
+				}
+
+				q[i] = AngleQuaternion( angles );
+				continue;
+			}
+
+			if ( controller[5] != -1 )
+				q[i] = Multiply( AngleQuaternion( new Vector3( 0f, 0f, _adj[controller[5]] ) ), q[i] );
+
+			if ( controller[3] != -1 )
+				q[i] = Multiply( q[i], AngleQuaternion( new Vector3( _adj[controller[3]], 0f, 0f ) ) );
+		}
+	}
+
+	private static Vector3 QuaternionAngles( Rotation q )
+	{
+		double x = q.x;
+		double y = q.y;
+		double z = q.z;
+		double w = q.w;
+
+		return new Vector3(
+			(float)Math.Atan2( 2.0 * ((w * x) + (y * z)), 1.0 - (2.0 * ((x * x) + (y * y))) ),
+			(float)Math.Asin( Math.Clamp( 2.0 * ((w * y) - (z * x)), -1.0, 1.0 ) ),
+			(float)Math.Atan2( 2.0 * ((w * z) + (x * y)), 1.0 - (2.0 * ((y * y) + (z * z))) ) );
+	}
+
+	private static Rotation Multiply( Rotation a, Rotation b )
+	{
+		return new Rotation
+		{
+			x = (a.w * b.x) + (a.x * b.w) + (a.y * b.z) - (a.z * b.y),
+			y = (a.w * b.y) - (a.x * b.z) + (a.y * b.w) + (a.z * b.x),
+			z = (a.w * b.z) + (a.x * b.y) - (a.y * b.x) + (a.z * b.w),
+			w = (a.w * b.w) - (a.x * b.x) - (a.y * b.y) - (a.z * b.z)
+		};
 	}
 
 	private void CalcBoneAdj( float dadt )

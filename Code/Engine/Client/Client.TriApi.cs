@@ -222,7 +222,7 @@ partial class Client
 		if ( sprite.Frames[frame] is null )
 			return false;
 
-		_triTexture = sprite.Frames[frame].Texture ?? Texture.Load( $"{Server.GetMountPath( sprite.Name )}/{frame}.vtex" );
+		_triTexture = SpriteModel.FrameTexture( sprite.Name, frame );
 
 		return true;
 	}

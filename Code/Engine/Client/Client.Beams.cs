@@ -395,7 +395,7 @@ partial class Client
 		if ( frame < 0 || frame >= sprite.Frames.Length )
 			frame = 0;
 
-		var texture = Texture.Load( $"{Server.GetMountPath( sprite.Name )}/{frame}.vtex" );
+		var texture = SpriteModel.FrameTexture( sprite.Name, frame );
 
 		if ( !_beamMeshes.TryGetValue( (texture, solid, _drawView), out var mesh ) || !mesh.Mesh.IsValid )
 		{

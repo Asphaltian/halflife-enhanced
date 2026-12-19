@@ -80,6 +80,7 @@ partial class Client
 	private const int MessageBuckets = 64;
 	private const int UserMessageBucket = MessageBuckets - 1;
 	private const int MaxSkyNameLength = 31;
+	private const int MaxRemapColor = 360;
 
 	[ConVar( "gl_zmax" )]
 	private static float ZMax { get; set; } = 4096f;
@@ -103,6 +104,13 @@ partial class Client
 	public PlayerInfo GetPlayerInfo( int slot )
 	{
 		return slot >= 0 && slot < Server.MaxClientsLimit ? _players[slot] ??= new PlayerInfo() : null;
+	}
+
+	public (int Top, int Bottom) PlayerColors( int slot )
+	{
+		var player = GetPlayerInfo( slot );
+
+		return (Math.Clamp( player.TopColor, 0, MaxRemapColor ), Math.Clamp( player.BottomColor, 0, MaxRemapColor ));
 	}
 
 	public void GetPlayerInfo( int index, HudPlayerInfo info )

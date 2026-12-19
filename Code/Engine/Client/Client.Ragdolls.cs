@@ -55,7 +55,7 @@ partial class Client
 		}
 		else
 		{
-			_playerRagdolls[player] = ClientEntity.CreateDormantPlayerRagdoll( SetupPlayerModel( player, null ) as StudioModel, origin );
+			_playerRagdolls[player] = ClientEntity.CreateDormantPlayerRagdoll( SetupPlayerModel( player, null ) as StudioModel, player, origin );
 		}
 	}
 

@@ -60,6 +60,7 @@ public sealed class Taskbar : EditablePanel
 
 	private readonly GameUi _gameUi;
 	private readonly BackgroundMenuButton _gameMenuButton;
+	private readonly GameMenuLinks _links;
 	private readonly ImagePanel[] _logoBackground = new ImagePanel[LogoBackgroundCount];
 	private readonly ImagePanel[] _logoBackgroundBlip = new ImagePanel[LogoBackgroundCount];
 	private readonly int[] _logoBackgroundOffset = new int[LogoBackgroundCount];
@@ -132,6 +133,8 @@ public sealed class Taskbar : EditablePanel
 		_gameMenuButton.SetEnabled( false );
 
 		CreateGameMenu();
+
+		_links = new GameMenuLinks( Vgui, parent );
 	}
 
 	private static float RandomFloat( float min, float max ) => (Game.Random.Next( 0, 0x8000 ) / (32767f / (max - min))) + min;
@@ -439,6 +442,13 @@ public sealed class Taskbar : EditablePanel
 		_gameMenu.UpdateMenuItemState( inGame, multiplayer, changing );
 		_gameMenu.SetPos( _gameMenuInset, Vgui.Surface.ScreenTall - _gameMenu.Tall - Scaled( TaskbarHeight ) );
 		_gameMenu.SetVisible( true );
+
+		var lastItem = _gameMenu.Children.LastOrDefault( x => x is GameMenuItem { Visible: true } );
+
+		_links.SetVisible( !inGame && !changing && lastItem is not null );
+
+		if ( lastItem is not null )
+			_links.SetRow( Vgui.Surface.ScreenWide - _gameMenuInset, _gameMenu.Y + lastItem.Y, lastItem.Tall );
 	}
 
 	public override void OnCommand( string command )

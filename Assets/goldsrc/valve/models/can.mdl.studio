@@ -1,0 +1,14 @@
+header	valve/models/can.mdl	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+bone	Cylinder01	-1	0	-1	-1	-1	-1	-1	-1	6.3573866	0.4000665	3.5894237	1.713404	1.554044	-1.435111	0.003906369	0.003906369	0.003906369	1.1984591e-05	1.1984591e-05	9.5873795e-05
+hitbox	0	0	-3.37	-3.66	0	3.75	3.65	13.45
+seqgroup	default		0	0
+sequence	idle	3e+01	0	0	0	1	0	588	0	0	0	0	0	0	0	-6.3830037	-4.166091	-0.19221413	7.109401	3.2355673	6.9858127	1	388	0	0	0	0	1	0	0	0	0	0	0	0
+bodypart	can	1	1
+texture	canbutt.bmp	0	16	16
+texture	gensoda1.bmp	0	32	32
+texture	cantop.bmp	0	16	16
+texture	gensoda2.bmp	0	32	32
+texture	gensoda3.bmp	0	32	32
+texture	gensoda4.bmp	0	32	32
+texture	gensoda5.bmp	0	32	32
+texture	gensoda6.bmp	0	32	32

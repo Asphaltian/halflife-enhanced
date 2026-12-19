@@ -15,6 +15,7 @@ public static partial class Host
 	private static bool _bound;
 	private static int _loading;
 	private static int _loadingEpoch;
+	private static string _deferredCommand;
 
 	public static bool Loading => _loading > 0;
 
@@ -35,6 +36,17 @@ public static partial class Host
 	{
 		_loading = 0;
 		_loadingEpoch++;
+		_deferredCommand = null;
+	}
+
+	private static bool DeferWhileLoading( params string[] arguments )
+	{
+		if ( !Loading )
+			return false;
+
+		_deferredCommand = string.Join( ' ', arguments.Where( x => x is not null ).Select( x => $"\"{x}\"" ) );
+
+		return true;
 	}
 
 	[ConVar( "developer" )]
@@ -55,6 +67,13 @@ public static partial class Host
 
 			if ( Client.PlayerName == Client.DefaultPlayerName )
 				Client.PlayerName = Encoding.Latin1.GetString( Encoding.UTF8.GetBytes( Sandbox.Utility.Steam.PersonaName ) );
+		}
+
+		if ( _deferredCommand is { } command )
+		{
+			_deferredCommand = null;
+
+			Cmd.AddText( $"{command}\n" );
 		}
 
 		Cmd.Execute();
@@ -139,7 +158,8 @@ public static partial class Host
 			return;
 		}
 
-		_ = MapCommand( server, mapName );
+		if ( !DeferWhileLoading( "map", mapName ) )
+			_ = MapCommand( server, mapName );
 	}
 
 	private static async Task MapCommand( Server server, string mapName )
@@ -166,7 +186,9 @@ public static partial class Host
 				await client.UpdateScreenPresented();
 			}
 
-			if ( Server.FindMountPath( $"maps/{mapName}.bsp" ) is null )
+			await Server.MountContent();
+
+			if ( !Server.IsMapValid( mapName ) )
 			{
 				Con.Printf( $"map change failed: '{mapName}' not found on server.\n" );
 				return;
@@ -246,6 +268,9 @@ public static partial class Host
 			return;
 		}
 
+		if ( DeferWhileLoading( "load", saveName ) )
+			return;
+
 		if ( !Load( server, saveName ) )
 			Con.Printf( "Error loading saved game\n" );
 	}
@@ -254,7 +279,7 @@ public static partial class Host
 	public static void Reload()
 	{
 		var server = Server.Current;
-		if ( server is null || !server.Active || Client.Current is { DemoPlayback: true } )
+		if ( server is null || !server.Active || Client.Current is { DemoPlayback: true } || DeferWhileLoading( "reload" ) )
 			return;
 
 		var mapName = server.Name;
@@ -316,7 +341,7 @@ public static partial class Host
 	[ConCmd( "restart" )]
 	public static void Restart()
 	{
-		if ( Server.Current is not { Active: true } server || Client.Current is { DemoPlayback: true } )
+		if ( Server.Current is not { Active: true } server || Client.Current is { DemoPlayback: true } || DeferWhileLoading( "restart" ) )
 			return;
 
 		Client.Current?.HostRestart();
@@ -336,7 +361,8 @@ public static partial class Host
 			return;
 		}
 
-		_ = Server.Current?.ChangeLevel2( levelName, startSpot );
+		if ( !DeferWhileLoading( "changelevel2", levelName, startSpot ) )
+			_ = Server.Current?.ChangeLevel2( levelName, startSpot );
 	}
 
 	[ConCmd( "changelevel" )]
@@ -359,6 +385,9 @@ public static partial class Host
 			Con.Printf( $"changelevel failed: '{levelName}' not found on server.\n" );
 			return;
 		}
+
+		if ( DeferWhileLoading( "changelevel", levelName, startSpot ) )
+			return;
 
 		Client.Current?.BeginLoadingPlaque();
 

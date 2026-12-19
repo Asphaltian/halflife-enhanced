@@ -42,6 +42,7 @@ public sealed partial class ClientEntity : Component
 
 	private LatchedVars _latched = new() { PrevController = new byte[4] };
 	private ModelRenderer _renderer;
+	private GameObject _renderOffsetObject;
 	private Model _renderedModel;
 	private Vector3 _previousOrigin;
 	private Vector3 _previousAngles;
@@ -248,6 +249,17 @@ public sealed partial class ClientEntity : Component
 		WorldRotation = Edict.ToRotation( _renderAngles );
 	}
 
+	private GameObject RenderOffsetObject( Vector3 offset )
+	{
+		if ( !_renderOffsetObject.IsValid() )
+			_renderOffsetObject = new GameObject( GameObject, true, "render offset" ) { Flags = GameObject.Flags, NetworkMode = NetworkMode.Never };
+
+		_renderOffsetObject.LocalPosition = offset;
+		_renderOffsetObject.LocalRotation = Rotation.Identity;
+
+		return _renderOffsetObject;
+	}
+
 	private void UpdateLatchedVars()
 	{
 		_latched.PrevOrigin = PrevState.Origin;
@@ -339,13 +351,15 @@ public sealed partial class ClientEntity : Component
 		{
 			_renderedModel = model;
 
-			if ( _renderer is not null && _renderer is SkinnedModelRenderer != studio is not null )
+			var host = model is BrushModel { RenderOffset: var offset } && offset != Vector3.Zero ? RenderOffsetObject( offset ) : GameObject;
+
+			if ( _renderer is not null && (_renderer is SkinnedModelRenderer != studio is not null || _renderer.GameObject != host) )
 			{
 				_renderer.Destroy();
 				_renderer = null;
 			}
 
-			_renderer ??= studio is null ? AddComponent<ModelRenderer>() : AddComponent<SkinnedModelRenderer>();
+			_renderer ??= studio is null ? host.AddComponent<ModelRenderer>() : host.AddComponent<SkinnedModelRenderer>();
 			_renderer.Model = sprite is null ? model?.RenderModel : client.SpriteQuad;
 			_renderer.MaterialOverride = null;
 
@@ -364,7 +378,7 @@ public sealed partial class ClientEntity : Component
 
 		if ( sprite is null || !enabled )
 		{
-			_renderer.Enabled = enabled;
+			_renderer.Enabled = enabled && _renderer.Model is not null;
 			_spriteNextView.Hide();
 		}
 
@@ -382,7 +396,7 @@ public sealed partial class ClientEntity : Component
 
 		if ( sprite is not null )
 		{
-			_translucentMaterials.Apply( _renderer, false );
+			_translucentMaterials.Apply( _renderer, RenderMode.Normal );
 
 			var spriteState = SpriteDrawState();
 
@@ -412,6 +426,9 @@ public sealed partial class ClientEntity : Component
 			var angles = _renderAngles;
 
 			_renderer.Attributes.Set( "TurbMins", angles.x == 0f && angles.y == 0f && angles.z == 0f ? WorldPosition.z + brush.Mins.z : WorldPosition.z - brush.Radius );
+
+			if ( client.FacepunchWorld )
+				_renderer.Tint = Client.FacepunchTint( RenderMode, blend / 255f, new Color( CurState.RenderColorR / 256f, CurState.RenderColorG / 256f, CurState.RenderColorB / 256f ) );
 		}
 
 		var drawn = true;
@@ -425,7 +442,7 @@ public sealed partial class ClientEntity : Component
 
 		var translucent = TranslucentMaterials.IsTranslucent( RenderMode );
 
-		_translucentMaterials.Apply( _renderer, translucent );
+		_translucentMaterials.Apply( _renderer, RenderMode, Index > 0 ? studio : null, player ? client.PlayerColors( playerIndex ) : EntityColors( CurState ) );
 
 		if ( _renderer.SceneObject is not { } sceneObject )
 			return;

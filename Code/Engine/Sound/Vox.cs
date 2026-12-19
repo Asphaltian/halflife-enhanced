@@ -84,9 +84,10 @@ internal sealed class Vox( Func<string, byte[]> loadFile )
 		}
 	}
 
-	public short[] Render( string text, out int rate )
+	private List<Word> ParseWords( string text )
 	{
-		rate = MixSpeed;
+		var words = new List<Word>();
+
 		text = text.TrimStart( ' ', '\t' );
 
 		var directory = "vox/";
@@ -95,18 +96,16 @@ internal sealed class Vox( Func<string, byte[]> loadFile )
 		if ( slash >= 0 )
 		{
 			if ( slash + 1 > 31 )
-				return null;
+				return words;
 
 			directory = text[..(slash + 1)];
 			text = text[(slash + 1)..];
 		}
 
 		if ( text.Length >= 512 )
-			return null;
+			return words;
 
 		var tokens = ParseString( text );
-		var words = new List<Word>();
-		var caches = new List<Cache>();
 
 		for ( var i = 0; i < tokens.Count; i++ )
 		{
@@ -122,6 +121,46 @@ internal sealed class Vox( Func<string, byte[]> loadFile )
 
 			words.Add( word );
 		}
+
+		return words;
+	}
+
+	public List<string> WordPaths( string text ) => [.. ParseWords( text ).Select( word => word.Path )];
+
+	public string PlainWordPath( string text )
+	{
+		return ParseWords( text ) is [{ Volume: 100, Pitch: -1 or 100, Start: 0, End: 100, TimeCompress: 0 } word] ? word.Path : null;
+	}
+
+	public bool HasWord( string path ) => _caches.ContainsKey( path );
+
+	public void AddWord( string path, short[] samples, int rate, int width )
+	{
+		if ( samples is null )
+		{
+			_caches[path] = null;
+			return;
+		}
+
+		var data = new byte[samples.Length * width];
+
+		for ( var i = 0; i < samples.Length; i++ )
+		{
+			if ( width == 1 )
+				data[i] = (byte)((samples[i] >> 8) + 0x80);
+			else
+				BitConverter.TryWriteBytes( data.AsSpan( i * sizeof( short ) ), samples[i] );
+		}
+
+		_caches[path] = ResampleSfx( samples.Length, rate, width, data, 0, data.Length );
+	}
+
+	public short[] Render( string text, out int rate )
+	{
+		var words = ParseWords( text );
+		var caches = new List<Cache>();
+
+		rate = MixSpeed;
 
 		foreach ( var word in words )
 		{
@@ -177,7 +216,10 @@ internal sealed class Vox( Func<string, byte[]> loadFile )
 				cache = ResampleSfx( samples, rate, width, data, offset, data.Length - offset );
 		}
 
-		return _caches[name] = cache;
+		if ( cache is not null )
+			_caches[name] = cache;
+
+		return cache;
 	}
 
 	private static int FindChunk( byte[] data, int start, int end, string name )

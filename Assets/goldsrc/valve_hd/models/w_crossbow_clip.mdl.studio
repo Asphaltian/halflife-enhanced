@@ -1,0 +1,7 @@
+header	c:\sierra\half-life\valve\models\w_crossbow_clip.mdl	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+bone	Crossbow01	-1	0	-1	-1	-1	-1	-1	-1	0	0	0	-1.570796	-1.570796	0	0.003906369	0.003906369	0.003906369	1.1984591e-05	1.1984591e-05	4.7938363e-05
+hitbox	0	0	-0.07	-11.58	-10.29	1.92	8.39	10.96
+seqgroup	default		0	0
+sequence	idle	3e+01	0	0	0	2	0	580	0	0	0	0	0	0	0	-10.960002	-11.579999	-0.06999753	10.289999	8.3899975	1.9199997	1	388	0	0	0	0	1	0	0	0	0	0	0	0
+bodypart	body	1	1
+texture	W_CROSSBOW_CLIP.BMP	0	64	64

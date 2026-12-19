@@ -1,0 +1,7 @@
+header	c:\sierra\half-life\valve/models/w_9mmARclip.mdl	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+bone	clip	-1	0	-1	-1	-1	-1	-1	-1	0	0	0	-1.570796	-1.570796	0	0.003906369	0.003906369	0.003906369	1.1984591e-05	1.1984591e-05	4.7938363e-05
+hitbox	0	0	0	-4.09	-9.13	2.59	3.92	7.85
+seqgroup	default		0	0
+sequence	idle	3e+01	0	0	0	2	0	580	0	0	0	0	0	0	0	-7.8500013	-4.089997	0.27000043	9.13	3.9199977	2.5899987	1	388	0	0	0	0	1	0	0	0	0	0	0	0
+bodypart	studio	1	1
+texture	m4_ammo.BMP	0	64	64

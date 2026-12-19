@@ -1,0 +1,8 @@
+header	valve/models/w_antidote.mdl	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+bone	Cylinder01	-1	0	-1	-1	-1	-1	-1	-1	0.2322021	-0.041493397	0	0	0	0	0.003906369	0.003906369	0.003906369	1.1984591e-05	1.1984591e-05	4.7938363e-05
+hitbox	0	0	-3.77	-4.18	0	4.08	4.18	16.37
+seqgroup	default		0	0
+sequence	idle	3e+01	0	0	0	1	0	588	0	0	0	0	0	0	0	-4.1385064	-3.537798	0	4.2214932	4.312202	16.37	1	388	0	0	0	0	1	0	0	0	0	0	0	0
+bodypart	studio	1	1
+texture	side.bmp	0	32	80
+texture	top.bmp	0	40	40

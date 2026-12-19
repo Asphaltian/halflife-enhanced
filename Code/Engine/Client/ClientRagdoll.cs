@@ -21,6 +21,7 @@ public sealed class ClientRagdoll : Component
 	private Studio.File _header;
 	private Effects _effects;
 	private int _lightMultiplier;
+	private (int Top, int Bottom) _colors;
 	private float _alpha = OpaqueAlpha;
 	private bool _fadingOut;
 	private Vector3 _lastOrigin;
@@ -39,7 +40,7 @@ public sealed class ClientRagdoll : Component
 
 	internal Vector3 Origin => _physics.Bodies[0].Component.WorldPosition;
 
-	internal void Init( SkinnedModelRenderer renderer, Studio.File header, Effects effects, int lightMultiplier, Transform[] previous, Transform[] current, float boneTime, Vector3 force, int forceBone, bool player )
+	internal void Init( SkinnedModelRenderer renderer, Studio.File header, Effects effects, int lightMultiplier, Transform[] previous, Transform[] current, float boneTime, Vector3 force, int forceBone, (int Top, int Bottom) colors, bool player )
 	{
 		Player = player;
 
@@ -47,6 +48,7 @@ public sealed class ClientRagdoll : Component
 		_header = header;
 		_effects = effects;
 		_lightMultiplier = lightMultiplier;
+		_colors = colors;
 
 		CreateTime = Client.Current.ClientTime;
 
@@ -227,7 +229,7 @@ public sealed class ClientRagdoll : Component
 
 		attributes.SetCombo( "D_RENDER_MODE", (int)(_fadingOut ? RenderMode.TransTexture : RenderMode.Normal) );
 		attributes.Set( "Blend", _alpha / OpaqueAlpha );
-		_translucentMaterials.Apply( _renderer, _fadingOut );
+		_translucentMaterials.Apply( _renderer, _fadingOut ? RenderMode.TransTexture : RenderMode.Normal, _header, _colors );
 		light.Apply( attributes );
 
 		Array.Fill( _attachments, origin );

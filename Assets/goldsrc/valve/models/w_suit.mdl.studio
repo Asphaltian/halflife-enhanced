@@ -1,0 +1,9 @@
+header	valve/models/w_suit.mdl	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+bone	Player_Mesh	-1	0	-1	-1	-1	-1	-1	-1	-4.431127	-1.883892	51.37407	1.569998	-0	0	0.003906369	0.003906369	0.003906369	1.1984591e-05	1.1984591e-05	4.7938363e-05
+hitbox	0	0	-9.86	-51.44	-9.07	19.24	17.46	6.2
+seqgroup	default		0	0
+sequence	idle	3e+01	0	0	0	1	0	588	0	0	0	0	0	0	0	-7.194479	-14.291126	-0.063543126	8.124891	14.808872	68.829956	1	388	0	0	0	0	1	0	0	0	0	0	0	0
+bodypart	studio	1	1
+texture	PLAYER_Chrome1.bmp	3	64	64
+texture	front.bmp	0	84	200
+texture	back.bmp	0	84	186

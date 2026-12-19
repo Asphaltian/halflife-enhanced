@@ -1,0 +1,55 @@
+header	valve/models/apache.mdl	-0	0	77	0	0	0	0	0	0	0	0	0	0	0	0	768
+bone	Dummy01	-1	0	-1	-1	-1	-1	-1	-1	0	-3.613134	89.86933	1.570796	0.052333	1.570796	0.003906369	0.003906369	0.005264282	1.1984591e-05	1.1984591e-05	4.7938367e-05
+bone	Dummy04	0	0	-1	-1	-1	-1	-1	-1	306.3736	-29.51416	-1.8e-05	0	0	0.052333	0.003906369	0.003906369	0.003906369	1.1984591e-05	1.1984591e-05	1.1984591e-05
+bone	Bone08	1	0	-1	-1	-1	-1	-1	-1	2.3912654	-1.351305	-0	0	0	0	0.003906369	0.003906369	0.003906369	1.1984591e-05	1.1984591e-05	1.1984591e-05
+bone	Bone09	2	0	-1	-1	-1	-1	-1	-1	14.259157	67.01805	-1.5e-06	0	0	0	0.003906369	0.003906369	0.003906369	1.1984591e-05	1.1984591e-05	9.587379e-05
+bone	Bone01	0	0	-1	-1	-1	-1	-1	-1	-9.248913	63.36978	-0.477261	0	0	0.052333	0.003906369	0.003906369	0.003906369	1.1984591e-05	9.5876705e-05	1.1984591e-05
+bone	Bone04	0	0	-1	-1	-1	-1	0	-1	-101.15111	-39.075108	4.5e-06	0	0	0.052333	0.003906369	0.003906369	0.003906369	1.1984591e-05	1.1984591e-05	1.1984591e-05
+bone	Bone05	5	0	-1	-1	-1	-1	-1	1	-0.75005704	-28.252167	0	0	0	0	0.003906369	0.003906369	0.003906369	1.1984591e-05	1.1984591e-05	1.1984591e-05
+bone	Bone13	0	0	-1	-1	-1	-1	-1	-1	-129.1976	-16.0037	6e-06	0	0	0.052333	0.003906369	0.003906369	0.003906369	1.1984591e-05	1.1984591e-05	1.1984591e-05
+bone	Bone14	7	0	-1	-1	-1	-1	-1	-1	-67.34571	0.74277747	3e-06	0	0	0	0.003906369	0.003906369	0.003906369	1.1984591e-05	1.1984591e-05	1.1984591e-05
+controller	5	16	-9e+01	9e+01	0	0
+controller	6	32	-1e+01	45	0	1
+hitbox	0	0	-6e+01	-45	-28	1.2e+02	6e+01	28
+hitbox	0	0	-135	-45	-28	-6e+01	6	28
+hitbox	0	1	-135	6	-28	-6e+01	42	28
+hitbox	0	0	-142	-45	-5e+01	0	-15	-28
+hitbox	0	0	-142	-45	28	0	-15	5e+01
+hitbox	0	2	0	1e+01	-52	1.2e+02	45	-28
+hitbox	0	2	0	1e+01	28	1.2e+02	45	52
+hitbox	0	0	1.2e+02	-45	-18	195	12	18
+hitbox	0	0	195	-45	-14	338	-12	14
+hitbox	0	0	-1.9e+02	-38	-24	-135	18	24
+hitbox	0	3	-3e+01	-5e+01	-114	3e+01	-22	-5e+01
+hitbox	0	3	-3e+01	-5e+01	5e+01	3e+01	-22	114
+hitbox	5	4	-9.81	-31.93	-11.24	11.22	1.19	9.27
+hitbox	6	4	-55.99	-6.1	-5.41	15.6	3.83	3.18
+hitbox	8	5	-11.23	-12.29	-16.03	10.53	12.08	14.61
+seqgroup	default		0	0
+sequence	idle	17	1	0	0	7	0	2320	0	0	0	0	0	0	0	-374.32758	-366.08585	-172.32518	363.28186	365.1219	19.357206	1	1956	0	0	0	0	1	0	0	0	0	0	0	0
+bodypart	body	1	1
+attachment		0	6	-55	0	0	0	0	0	0	0	0	0	0	0
+attachment		0	6	0	0	0	0	0	0	0	0	0	0	0	0
+texture	APCHE_Side2.bmp	0	124	80
+texture	APCHE_Tail1.bmp	0	84	89
+texture	APCHE_TailRotor1.bmp	0	76	43
+texture	APCHE_Tail_Fin1.bmp	0	80	23
+texture	APCHE_Front1.bmp	0	52	54
+texture	APCHE_Side3.bmp	0	120	66
+texture	APCHE_Wheel&Gun1.bmp	0	80	42
+texture	APCHE_Missles1.bmp	0	68	35
+texture	APCHE_Pod_Fnt1.bmp	0	60	62
+texture	APCHE_Top1.bmp	0	40	144
+texture	APCHE_Top_Rotor1.bmp	0	48	46
+texture	APCHE_Side4.bmp	0	120	64
+texture	APCHE_Bottom1.bmp	0	36	103
+texture	APCHE_Front2.bmp	0	36	27
+texture	APCHE_TopCanopy1.bmp	0	36	124
+texture	APCHE_Eside1.bmp	0	68	22
+texture	APCHE_Exhaust2.bmp	0	64	69
+texture	APCHE_Exhaust1.bmp	0	48	74
+texture	APCHE_Brace1.bmp	0	16	95
+texture	APCHE_Wing1.bmp	0	68	45
+texture	APCHE_Extra1.bmp	0	60	32
+texture	APCHE_Pod1.bmp	0	60	22
+texture	APCHE_Blade1.bmp	0	16	148

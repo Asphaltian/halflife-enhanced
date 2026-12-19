@@ -7,7 +7,8 @@ namespace GoldSrc;
 
 public sealed partial class Server : GameObjectSystem<Server>, IHotloadManaged
 {
-	public const string MountIdent = GoldSrcMount.HalfLifeMount.MountIdent;
+	public const string OwnMountIdent = GoldSrcMount.HalfLifeMount.MountIdent;
+	public const string FacepunchMountIdent = "hl1";
 	public const string GameDirectory = "valve";
 	public const string PlatformDirectory = "platform";
 	public const string FallbackDirectory = "";
@@ -20,6 +21,7 @@ public sealed partial class Server : GameObjectSystem<Server>, IHotloadManaged
 	private static readonly Dictionary<string, string> MountPaths = new( StringComparer.OrdinalIgnoreCase );
 
 	private static string[] _searchPaths = [GameDirectory];
+	private static string _mountPathsIdent;
 	private static int _spawnCount;
 
 	public bool Active { get; private set; }
@@ -74,6 +76,8 @@ public sealed partial class Server : GameObjectSystem<Server>, IHotloadManaged
 	public async Task<bool> SpawnServer( string mapName, string startSpot = null )
 	{
 		var modelName = $"maps/{mapName}.bsp";
+
+		await MountContent();
 
 		if ( MapChangeConfigFile.Length > 2 )
 		{
@@ -130,8 +134,11 @@ public sealed partial class Server : GameObjectSystem<Server>, IHotloadManaged
 
 		await Client.ContinueProgressBar( 3 );
 
-		var loader = MountUtility.FindLoader( GetMountPath( modelName ) );
-		if ( loader is null || await loader.GetOrCreate() is not byte[] data )
+		var data = UsingFacepunchMount
+			? (await Facepunch.FacepunchMap.LoadAsync( modelName ))?.Bsp
+			: MountUtility.FindLoader( GetMountPath( modelName ) ) is { } loader ? await loader.GetOrCreate() as byte[] : null;
+
+		if ( data is null )
 		{
 			Con.Printf( $"Couldn't spawn server {modelName}\n" );
 			return false;
@@ -339,7 +346,23 @@ public sealed partial class Server : GameObjectSystem<Server>, IHotloadManaged
 
 	public void LinkUserMessages() => LinkNewUserMessages();
 
-	public static bool IsMapValid( string mapName ) => MountUtility.FindLoader( GetMountPath( $"maps/{mapName}.bsp" ) ) is not null;
+	public static string MountIdent => Sandbox.Mounting.Directory.Get( OwnMountIdent ) is { IsMounted: true } ? OwnMountIdent : FacepunchMountIdent;
+
+	public static bool UsingFacepunchMount => MountIdent == FacepunchMountIdent;
+
+	public static async Task MountContent()
+	{
+		if ( !UsingFacepunchMount || Sandbox.Mounting.Directory.Get( FacepunchMountIdent ) is { IsMounted: true } )
+			return;
+
+		await Sandbox.Mounting.Directory.Mount( FacepunchMountIdent );
+
+		MountPaths.Clear();
+	}
+
+	public static bool IsMapValid( string mapName ) => UsingFacepunchMount
+		? Facepunch.FacepunchMap.FindScene( $"maps/{mapName}.bsp" ) is not null
+		: MountUtility.FindLoader( GetMountPath( $"maps/{mapName}.bsp" ) ) is not null;
 
 	public static void SetGameDirectory()
 	{
@@ -367,20 +390,30 @@ public sealed partial class Server : GameObjectSystem<Server>, IHotloadManaged
 		return MountUtility.FindLoader( path ) is not null
 			|| MountUtility.FindLoader( $"{path}.vmdl" ) is not null
 			|| MountUtility.FindLoader( $"{path}.vtex" ) is not null
-			|| MountUtility.FindLoader( $"{path}.vsnd" ) is not null;
+			|| MountUtility.FindLoader( $"{path}.vsnd" ) is not null
+			|| MountUtility.FindLoader( $"{path}.scene" ) is not null;
 	}
 
 	public static string GetMountPath( string fileName )
 	{
+		var ident = MountIdent;
+
+		if ( _mountPathsIdent != ident )
+		{
+			_mountPathsIdent = ident;
+
+			MountPaths.Clear();
+		}
+
 		if ( MountPaths.TryGetValue( fileName, out var cached ) )
 			return cached;
 
 		var path = string.Join( '/', fileName.Split( ['/', '\\'], StringSplitOptions.RemoveEmptyEntries ) );
-		var result = $"mount://{MountIdent}/{GameDirectory}/{path}";
+		var result = $"mount://{ident}/{GameDirectory}/{path}";
 
 		foreach ( var directory in _searchPaths )
 		{
-			var candidate = $"mount://{MountIdent}/{directory}/{path}";
+			var candidate = $"mount://{ident}/{directory}/{path}";
 
 			if ( !MountFileExists( candidate ) )
 				continue;

@@ -217,7 +217,7 @@ partial class Client
 	private static Texture LoadLoadingPic()
 	{
 		if ( Server.LoadMountFile( "gfx.wad/lambda" ) is not { } data )
-			return null;
+			return Server.FindOverlayPath( "gfx/lambda.png" ) is { } overlay ? Texture.LoadFromFileSystem( overlay, FileSystem.Mounted ) : null;
 
 		var width = BitConverter.ToInt32( data, 0 );
 		var height = BitConverter.ToInt32( data, 4 );

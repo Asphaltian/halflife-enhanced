@@ -1,0 +1,11 @@
+header	valve/models/w_chainammo.mdl	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+bone	Box01	-1	0	-1	-1	-1	-1	-1	-1	0.5159024	7.329349	5.664778	1.570796	0	-0	0.003906369	0.003906369	0.003906369	1.1984591e-05	1.1984591e-05	4.7938363e-05
+hitbox	0	0	-16.95	-5.76	-0.43	10.07	12.77	14.18
+seqgroup	default		0	0
+sequence	idle	3e+01	0	0	0	1	0	588	0	0	0	0	0	0	0	-7.7593527	-16.4341	-0.09522213	6.8506494	10.585902	18.434784	1	388	0	0	0	0	1	0	0	0	0	0	0	0
+bodypart	studio	1	1
+texture	a_boxfront.bmp	0	72	48
+texture	a_boxgreen.bmp	0	12	14
+texture	a_boxside.bmp	0	52	48
+texture	bullets.bmp	0	48	50
+texture	a_boxtop.bmp	0	36	66

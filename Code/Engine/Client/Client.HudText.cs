@@ -133,8 +133,8 @@ public sealed class HudFontFace( string path, bool antialiased, bool embolden, i
 			else
 				DrawMono( cell, _font.Render( character ), width );
 
-			DrawShadow( cell, width );
-			DrawBlur( cell, width );
+			DrawShadow( cell, width, Tall );
+			DrawBlur( cell, width, Tall );
 
 			var stride = _cellWidth * AtlasColumns * 4;
 
@@ -197,12 +197,56 @@ public sealed class HudFontFace( string path, bool antialiased, bool embolden, i
 		}
 	}
 
-	private void DrawShadow( byte[] cell, int width )
+	public int Padding => _blur;
+
+	public (int Top, int Bottom) CapExtent()
+	{
+		if ( _font is null )
+			return (0, Tall);
+
+		var bitmap = _font.Render( 'H' );
+		var top = _ascent - bitmap.Top;
+
+		return (top, top + bitmap.Rows);
+	}
+
+	public Texture RenderMask( byte[] coverage, int wide, int tall )
+	{
+		var width = wide + (_blur * 2) + dropShadow;
+		var height = tall + (_blur * 2) + dropShadow;
+		var cell = new byte[width * height * 4];
+
+		for ( var y = 0; y < tall; y++ )
+		{
+			for ( var x = 0; x < wide; x++ )
+			{
+				var level = coverage[(y * wide) + x];
+
+				if ( !antialiased )
+					level = level >= 128 ? (byte)255 : (byte)0;
+
+				if ( level == 0 )
+					continue;
+
+				var offset = (((y + _blur) * width) + x + _blur) * 4;
+
+				cell[offset] = cell[offset + 1] = cell[offset + 2] = 255;
+				cell[offset + 3] = level;
+			}
+		}
+
+		DrawShadow( cell, width, height );
+		DrawBlur( cell, width, height );
+
+		return Texture.Create( width, height ).WithData( cell ).Finish();
+	}
+
+	private void DrawShadow( byte[] cell, int width, int height )
 	{
 		if ( dropShadow == 0 )
 			return;
 
-		for ( var y = Tall - 1; y >= dropShadow; y-- )
+		for ( var y = height - 1; y >= dropShadow; y-- )
 		{
 			for ( var x = width - 1; x >= dropShadow; x-- )
 			{
@@ -217,14 +261,14 @@ public sealed class HudFontFace( string path, bool antialiased, bool embolden, i
 		}
 	}
 
-	private void DrawBlur( byte[] cell, int width )
+	private void DrawBlur( byte[] cell, int width, int height )
 	{
 		if ( _gaussian is null )
 			return;
 
 		byte[] source = [.. cell];
 
-		for ( var y = 0; y < Tall; y++ )
+		for ( var y = 0; y < height; y++ )
 		{
 			for ( var x = 0; x < width; x++ )
 			{
@@ -234,7 +278,7 @@ public sealed class HudFontFace( string path, bool antialiased, bool embolden, i
 				{
 					var weight = _gaussian[x1 - x + _blur];
 
-					for ( var y1 = Math.Max( y - _blur, 0 ); y1 <= Math.Min( y + _blur, Tall - 1 ); y1++ )
+					for ( var y1 = Math.Max( y - _blur, 0 ); y1 <= Math.Min( y + _blur, height - 1 ); y1++ )
 						accumulator += weight * _gaussian[y1 - y + _blur] * source[((y1 * width) + x1) * 4];
 				}
 

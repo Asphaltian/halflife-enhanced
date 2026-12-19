@@ -1,0 +1,7 @@
+header	c:/sierra/half-life/valve/models/agibs.mdl	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+bone	gib	-1	0	-1	-1	-1	-1	-1	-1	0	0	0	0	0	-0.017453	0.003906369	0.003906369	0.003906369	1.1984591e-05	1.1984591e-05	4.8471004e-05
+hitbox	0	0	-7	-6.06	-0.49	7	6.06	3.94
+seqgroup	default		0	0
+sequence	idle1	3e+01	0	0	0	2	0	580	0	0	0	0	0	0	0	-6.06	-7	-0.49	6.06	7	3.94	1	388	0	0	0	0	1	0	0	0	0	0	0	0
+bodypart	parts	6	1
+texture	a_gib.BMP	0	128	127

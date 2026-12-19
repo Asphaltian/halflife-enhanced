@@ -1,0 +1,9 @@
+header	valve/models/w_isotopebox.mdl	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+bone	Box01	-1	0	-1	-1	-1	-1	-1	-1	0	0	0.073350005	0	0	0	0.003906369	0.003906369	0.003906369	1.1984591e-05	1.1984591e-05	4.7938363e-05
+hitbox	0	0	-19.34	-16.55	0	19.34	15.28	26.18
+seqgroup	default		0	0
+sequence	idle	3e+01	0	0	0	1	0	580	0	0	0	0	0	0	0	-15.280001	-19.34	0.073350005	16.55	19.34	26.253351	1	388	0	0	0	0	1	0	0	0	0	0	0	0
+bodypart	studio	1	1
+texture	suitcase_top.bmp	0	64	48
+texture	suitcase_front.bmp	0	128	72
+texture	suitcase_side.bmp	0	72	72

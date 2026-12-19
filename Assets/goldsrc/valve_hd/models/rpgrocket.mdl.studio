@@ -1,0 +1,8 @@
+header	c:/sierra/half-life/valve/models/rpgrocket.mdl	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+bone	Line01	-1	0	-1	-1	-1	-1	-1	-1	0	0	0	1.570796	-0	0	0.003906369	0.003906369	0.003906369	1.1984591e-05	1.1984591e-05	4.7938363e-05
+hitbox	0	0	-2.16	-2.12	-0.08	2.16	2.19	15.47
+seqgroup	default		0	0
+sequence	idle	3e+01	1	0	0	1	0	580	0	0	0	0	0	0	0	-0.08000058	-2.1599998	-2.1199975	15.47	2.1600003	2.1900024	1	388	0	0	0	0	1	0	0	0	0	0	0	0
+bodypart	body	1	1
+texture	v_rpg_primer.BMP	0	32	32
+texture	v_rpg_rocket.BMP	0	64	64

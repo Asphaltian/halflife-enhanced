@@ -1,0 +1,7 @@
+header	c:\sierra\half-life\valve\models\W_shotgun.mdl	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+bone	SHOTGUN	-1	0	-1	-1	-1	-1	-1	-1	-0.5745348	7.8482504	1.2255712	0	0	0	0.003906369	0.003906369	0.003906369	1.1984591e-05	1.1984591e-05	4.7938363e-05
+hitbox	0	0	-4.97	-27.4	-0.63	9.91	20.65	3.29
+seqgroup	default		0	0
+sequence	longidle	1e+01	0	0	0	2	0	588	0	0	0	0	0	0	0	-28.498251	-5.5445347	0.59557116	19.551748	9.335465	4.515571	1	388	0	0	0	0	1	0	0	0	0	0	0	0
+bodypart	studio	1	1
+texture	W_SPAS12_REFERENCE.BMP	0	132	128

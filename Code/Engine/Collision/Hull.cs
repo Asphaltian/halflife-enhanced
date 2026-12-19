@@ -94,6 +94,9 @@ public sealed partial class Hull
 
 	public int PointContents( int num, Vector3 point )
 	{
+		if ( Mesh is not null )
+			return MeshPointContents( point );
+
 		if ( PhysicsBounds is not null )
 			return (int)(PhysicsPointSolid( point ) ? Contents.Solid : Contents.Empty);
 
@@ -114,6 +117,12 @@ public sealed partial class Hull
 
 	public bool RecursiveCheck( int num, float p1f, float p2f, Vector3 p1, Vector3 p2, ref PmTrace trace )
 	{
+		if ( Mesh is not null )
+		{
+			MeshCheck( p1, p2, ref trace );
+			return trace.Fraction == 1f;
+		}
+
 		if ( PhysicsBounds is not null )
 		{
 			PhysicsCheck( p1, p2, ref trace );
@@ -207,6 +216,9 @@ public sealed partial class Hull
 
 	public int ServerPointContents( int num, Vector3 point )
 	{
+		if ( Mesh is not null )
+			return MeshPointContents( point );
+
 		if ( PhysicsBounds is not null )
 			return (int)(PhysicsPointSolid( point ) ? Contents.Solid : Contents.Empty);
 
@@ -224,6 +236,12 @@ public sealed partial class Hull
 
 	public bool ServerRecursiveCheck( int num, float p1f, float p2f, Vector3 p1, Vector3 p2, ref Trace trace )
 	{
+		if ( Mesh is not null )
+		{
+			MeshCheck( p1, p2, ref trace );
+			return trace.Fraction == 1f;
+		}
+
 		if ( PhysicsBounds is not null )
 		{
 			PhysicsCheck( p1, p2, ref trace );

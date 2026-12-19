@@ -35,6 +35,18 @@ partial class SoundEngine
 		return false;
 	}
 
+	private static ResourceLoader FindSoundLoader( string path ) => MountUtility.FindLoader( $"{Server.GetMountPath( path )}{SoundExtension}" );
+
+	internal static SoundFile LoadWave( string name )
+	{
+		if ( FindSoundLoader( name[0] == '/' ? $"sound{name}" : $"sound/{name}" ) is not { } loader || SoundFile.Load( loader.Path ) is not { IsValid: true } file )
+			return null;
+
+		file.Preload();
+
+		return file.IsLoaded ? file : null;
+	}
+
 	private static bool LoadSound( Sfx sfx, bool stream = false )
 	{
 		var name = sfx.Name;
@@ -54,12 +66,12 @@ partial class SoundEngine
 			return true;
 
 		var path = name[0] == '/' ? $"sound{name}" : $"sound/{name}";
-		var loader = MountUtility.FindLoader( $"{Server.GetMountPath( path )}{SoundExtension}" );
+		var loader = FindSoundLoader( path );
 
 		if ( loader is null )
 		{
 			path = name[0] == '/' ? name : $"/{name}";
-			loader = MountUtility.FindLoader( $"{Server.GetMountPath( path )}{SoundExtension}" );
+			loader = FindSoundLoader( path );
 		}
 
 		if ( loader is null )
@@ -103,7 +115,7 @@ partial class SoundEngine
 		}
 
 		sfx.File = file;
-		sfx.Loop = HasCue( Server.LoadMountFile( path ) );
+		sfx.Loop = HasCue( Server.LoadMountFile( path ) ) || Server.FindMetadataPath( path ) is not null;
 		sfx.Duration = file.Duration;
 		sfx.Bits = file.BitsPerSample;
 		sfx.Rate = file.Rate;

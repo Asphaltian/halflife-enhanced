@@ -186,8 +186,8 @@ partial class Client
 
 		var file = model.File;
 
-		if ( file.Nodes.Length == 0 )
-			return null;
+		if ( file.Faces.Length == 0 )
+			return Facepunch.FacepunchSurfaces.TextureName( model.Mesh, start, end );
 
 		var face = file.SurfaceAtPoint( firstNode, start, end );
 

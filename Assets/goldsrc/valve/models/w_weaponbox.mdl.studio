@@ -1,0 +1,9 @@
+header	valve/models/w_weaponbox.mdl	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+bone	CYLINDER01	-1	0	-1	-1	-1	-1	-1	-1	-0.09299	-0.089432	23.086788	0	0	0	0.003906369	0.003906369	0.003906369	1.1984591e-05	1.1984591e-05	4.7938363e-05
+hitbox	0	0	-7.12	-5.5	-22.92	7.12	5.36	9.49
+seqgroup	default		0	0
+sequence	idle	3e+01	0	0	0	101	0	584	0	0	0	0	0	0	0	-5.270568	-7.21299	0.1667881	5.5894322	7.02701	32.57679	1	388	0	0	0	0	1	0	0	0	0	0	0	0
+bodypart	studio	1	1
+texture	sidemap.bmp	0	88	184
+texture	itemc_chrome.bmp	3	64	64
+texture	itemtop.bmp	0	64	48

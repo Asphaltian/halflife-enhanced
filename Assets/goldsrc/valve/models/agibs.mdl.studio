@@ -1,0 +1,10 @@
+header	valve/models/agibs.mdl	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+bone	Sphere01	-1	0	-1	-1	-1	-1	-1	-1	-2.9677074	-1.1754782	4.503067	0.127684	-3.034183	1.137668	0.003906369	0.003906369	0.003906369	1.1984591e-05	1.1984591e-05	4.7938363e-05
+hitbox	0	0	-20.13	-14.67	-4.31	9.78	14.67	5.93
+seqgroup	default		0	0
+sequence	idle1	3e+01	0	0	0	101	0	592	0	0	0	0	0	0	0	-17.622122	-16.541952	-2.8743253	10.431554	11.280618	7.478984	1	388	0	0	0	0	1	0	0	0	0	0	0	0
+bodypart	parts	4	1
+texture	aliengeneric1.bmp	0	80	125
+texture	aliengeneric2.bmp	0	52	100
+texture	aliengeneric3.bmp	0	104	97
+texture	aliengeneric4.bmp	0	24	98
