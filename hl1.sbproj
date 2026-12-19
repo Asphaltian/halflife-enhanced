@@ -6,8 +6,8 @@
   "Ident": "hl1",
   "Schema": 1,
   "IncludeSourceFiles": false,
-  "Resources": null,
-  "PublishUsedAssetsOnly": false,
+  "Resources": "shaders/\nfonts/",
+  "PublishUsedAssetsOnly": true,
   "PackageReferences": [],
   "EditorReferences": null,
   "Mounts": [
@@ -48,6 +48,13 @@
       "ShowChangeMap": false,
       "DefaultMap": null,
       "MapTarget": null
-    }
+    },
+    "WorkshopTags": [
+      "Action",
+      "Competitive",
+      "Puzzle",
+      "Shooter",
+      "Survival"
+    ]
   }
 }

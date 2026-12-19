@@ -299,6 +299,8 @@ partial class Client
 
 		Sound?.StopAllSounds();
 
+		ShutdownHudSprites();
+
 		if ( _demoPlayback )
 		{
 			StopPlayback();

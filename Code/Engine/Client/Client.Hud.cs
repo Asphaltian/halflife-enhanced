@@ -238,6 +238,13 @@ partial class Client
 		_hudDraws.Add( new HudDraw( HudDrawMode.Fill, null, x, y, width, height, 0, 0, color, null ) );
 	}
 
+	private void ShutdownHudSprites()
+	{
+		_hudSprites.Clear();
+		_currentHudSprite = null;
+		_crosshairSprite = 0;
+	}
+
 	public void SetCrosshair( int sprite, SpriteRect rect, int r, int g, int b )
 	{
 		_crosshairSprite = sprite;
