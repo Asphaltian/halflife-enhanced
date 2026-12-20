@@ -218,13 +218,6 @@ partial class Server
 				if ( BeginCustomizationDownload( client, name ) )
 					return;
 			}
-			else if ( !client.FullyConnected )
-			{
-				var redirected = SvDownloadUrl.Length != 0 && SvDownloadUrl.Length < MaxDownloadUrlLength && SvAllowDlFile == 0f;
-
-				if ( SvSendResources != 0f && !redirected && FileExists( name ) )
-					throw new NotSupportedException( "file transfer is not ported" );
-			}
 		}
 
 		client.Message.WriteByte( FileTransferFailedMessage );

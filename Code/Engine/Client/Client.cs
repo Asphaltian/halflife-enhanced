@@ -134,6 +134,7 @@ public sealed partial class Client : GameObjectSystem<Client>, ISceneStartup, IS
 		ClearSky();
 		ClearFacepunchWorld();
 		ClearRagdolls();
+		ReleaseRenderModels();
 		ModelCache.Clear();
 		TranslucentMaterials.Clear();
 		PlayerSkins.Clear();
@@ -269,7 +270,7 @@ public sealed partial class Client : GameObjectSystem<Client>, ISceneStartup, IS
 
 		if ( !InLevel )
 		{
-			if ( !_drawLoading && !(_holdLoadingFrame && _signon == SignOns) )
+			if ( !_drawLoading && _signon != SignOns )
 			{
 				if ( _holdLoadingFrame )
 					ReleaseLoadingFrame();
@@ -582,7 +583,15 @@ public sealed partial class Client : GameObjectSystem<Client>, ISceneStartup, IS
 
 		_lastUpdateSequence = _netchan.IncomingSequence;
 
-		ReadPackets();
+		try
+		{
+			ReadPackets();
+		}
+		catch ( HostErrorException exception )
+		{
+			HandleHostError( exception.Message );
+		}
+
 		UpdateSoundFade();
 
 		if ( _hostAbort )
@@ -610,10 +619,16 @@ public sealed partial class Client : GameObjectSystem<Client>, ISceneStartup, IS
 		_oldClientTime = _clientTime;
 		_clientTime += Host.FrameTime;
 
+		if ( Host.Loading )
+			return;
+
+		if ( _checkCrcs )
+			ServerInfoLoaded();
+
 		if ( _demoPlayback )
 			ReadDemoPackets();
 
-		while ( !_demoPlayback && _netchan.Incoming.TryDequeue( out var packet ) )
+		while ( !_demoPlayback && !_checkCrcs && _netchan.Incoming.TryDequeue( out var packet ) )
 		{
 			if ( _state is ClientState.Disconnected or ClientState.Connecting )
 				continue;
@@ -622,7 +637,7 @@ public sealed partial class Client : GameObjectSystem<Client>, ISceneStartup, IS
 				ParseServerMessage( _netMessage );
 		}
 
-		if ( _state is not ClientState.Dedicated and not ClientState.Disconnected && _netchan.IncomingReady )
+		if ( _state is not ClientState.Dedicated and not ClientState.Disconnected && !_checkCrcs && _netchan.IncomingReady )
 		{
 			if ( _netchan.CopyNormalFragments() is { } fragments )
 			{

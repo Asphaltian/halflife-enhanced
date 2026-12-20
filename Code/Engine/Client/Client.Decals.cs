@@ -393,6 +393,9 @@ partial class Client
 
 	public List<DecalEntry> DecalListCreate()
 	{
+		if ( WorldFile is null )
+			return [];
+
 		if ( FacepunchWorld )
 			return FacepunchDecalListCreate();
 

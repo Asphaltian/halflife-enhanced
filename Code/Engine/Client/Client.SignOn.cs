@@ -1,5 +1,6 @@
 using System;
 using System.Text;
+using System.Threading.Tasks;
 
 namespace GoldSrc;
 
@@ -78,6 +79,7 @@ partial class Client
 	private int _serverCount;
 	private int _serverCrc;
 	private int _mapCrc;
+	private bool _checkCrcs;
 	private int _maxClients;
 	private int _maxEdicts;
 	private string _levelName = "";
@@ -157,7 +159,7 @@ partial class Client
 
 		_connectTime = Host.RealTime;
 
-		Con.Printf( _connectRetry == 0 ? $"Connecting to {Connection.Host.Address}...\n" : $"Retrying {Connection.Host.Address}...\n" );
+		Con.Printf( _connectRetry == 0 ? $"Connecting to {Net.GetAddress( Connection.Host )}...\n" : $"Retrying {Net.GetAddress( Connection.Host )}...\n" );
 
 		_connectRetry++;
 
@@ -184,9 +186,9 @@ partial class Client
 					return;
 				}
 
-				_netchan.Setup( true, false, Connection.Host.Address, Net.SendPacketToServer, BlockSize );
+				_netchan.Setup( true, false, Net.GetAddress( Connection.Host ), Net.SendPacketToServer, BlockSize );
 
-				Con.Printf( $"Connection accepted by {Connection.Host.Address}\n" );
+				Con.Printf( $"Connection accepted by {Net.GetAddress( Connection.Host )}\n" );
 
 				ConnectionAccepted();
 				return;
@@ -284,6 +286,7 @@ partial class Client
 		BeginLoadingPlaque();
 
 		_signon = 0;
+		_checkCrcs = false;
 		_state = ClientState.Connected;
 
 		_netchan.Clear();
@@ -331,6 +334,7 @@ partial class Client
 		_timeDemo = false;
 		_demoPlayback = false;
 		_signon = 0;
+		_checkCrcs = false;
 
 		ClearState();
 
@@ -504,12 +508,41 @@ partial class Client
 
 		message.ReadByte();
 
-		CheckCrcs( _levelName );
-
 		_demoServerCount = _serverCount;
 		_state = ClientState.Connected;
 
 		BeginDemoStartup();
+
+		if ( Server.Get( Scene ) is { Active: true } )
+		{
+			ServerInfoLoaded();
+			return;
+		}
+
+		_checkCrcs = true;
+
+		_ = LoadMap( _levelName );
+	}
+
+	private static async Task LoadMap( string levelName )
+	{
+		var loading = Host.BeginLoading();
+
+		try
+		{
+			await Server.LoadMapFile( levelName );
+		}
+		finally
+		{
+			Host.EndLoading( loading );
+		}
+	}
+
+	private void ServerInfoLoaded()
+	{
+		_checkCrcs = false;
+
+		CheckCrcs( _levelName );
 
 		_netchan.Message.WriteByte( Server.StringCommand );
 		_netchan.Message.WriteString( "sendres" );
@@ -540,7 +573,10 @@ partial class Client
 					throw HostError( "Disconnected" );
 				}
 
-				throw new NotSupportedException( "map download is not ported" );
+				Con.Printf( $"Couldn't find map {levelName}, server will download the map\n" );
+
+				_mapCrc = _serverCrc;
+				return;
 			}
 
 			_mapCrc = crc;

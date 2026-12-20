@@ -21,6 +21,8 @@ partial class Client
 	private TaskCompletionSource _loadingPresented;
 	private List<(int Frame, TaskCompletionSource Updated)> _screenUpdates = [];
 
+	private static readonly Material FrameCopyShader = Material.FromShader( "shaders/postprocess/frame_copy.shader" );
+
 	private static bool _disconnectError;
 	private static string _disconnectReason = "";
 	private static string _extendedDisconnectReason = "";
@@ -40,8 +42,16 @@ partial class Client
 		{
 			_drawLoading = true;
 
-			GrabLoadingFrame();
-			DrawLoading();
+			if ( _holdLoadingFrame )
+			{
+				_holdLoadingFrame = false;
+				_loadingGrabFrame = _frameCount;
+			}
+			else
+			{
+				GrabLoadingFrame();
+				DrawLoading();
+			}
 		}
 
 		_ = StartProgressBar( "Connecting", 12 );
@@ -178,20 +188,32 @@ partial class Client
 		if ( Scene.Camera is not { } camera )
 			return;
 
-		_holdLoadingFrame = false;
 		_loadingFrame?.Dispose();
-		_loadingFrame = Texture.CreateRenderTarget( "loading", ImageFormat.RGBA16161616F, new Vector2( ScreenWidth, ScreenHeight ) );
+		_loadingFrame = CreateLoadingFrame( ScreenWidth, ScreenHeight );
 
 		_loadingGrabFrame = _frameCount;
-		_loadingGrab = new CommandList( "LoadingPlaque" );
-		_loadingGrab.Attributes.GrabFrameTexture( "ColorBuffer" );
-		_loadingGrab.SetRenderTarget( RenderTarget.From( _loadingFrame ) );
-		_loadingGrab.Blit( Material.FromShader( "shaders/postprocess/frame_copy.shader" ) );
-		_loadingGrab.ClearRenderTarget();
+		_loadingGrab = CreateLoadingGrab( _loadingFrame );
 
 		camera.AddCommandList( _loadingGrab, Sandbox.Rendering.Stage.AfterPostProcess );
 
 		_hudDraws.Insert( 0, new HudDraw( HudDrawMode.Normal, _loadingFrame, 0, 0, ScreenWidth, ScreenHeight, 0, 0, Color32.White, null ) );
+	}
+
+	private static Texture CreateLoadingFrame( int width, int height )
+	{
+		return Texture.CreateRenderTarget( "loading", ImageFormat.RGBA16161616F, new Vector2( width, height ) );
+	}
+
+	private static CommandList CreateLoadingGrab( Texture frame )
+	{
+		var grab = new CommandList( "LoadingPlaque" );
+
+		grab.Attributes.GrabFrameTexture( "ColorBuffer" );
+		grab.SetRenderTarget( RenderTarget.From( frame ) );
+		grab.Blit( FrameCopyShader );
+		grab.ClearRenderTarget();
+
+		return grab;
 	}
 
 	private void ReleaseLoadingGrab()

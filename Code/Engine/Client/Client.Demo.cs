@@ -832,6 +832,21 @@ partial class Client
 		_hostAbort = true;
 	}
 
+	private void HandleHostError( string message )
+	{
+		EndLoadingPlaque();
+
+		Con.Printf( $"Host_Error: {message}\n" );
+
+		if ( Server.Get( Scene ) is { Active: true } server )
+			server.ShutdownServer();
+
+		Disconnect();
+
+		_demoNum = -1;
+		_hostAbort = true;
+	}
+
 	private void DisconnectCommand()
 	{
 		Disconnect();
@@ -1108,7 +1123,7 @@ partial class Client
 
 	private void ReadDemoPackets()
 	{
-		while ( ReadDemoMessage() )
+		while ( !_checkCrcs && ReadDemoMessage() )
 		{
 			if ( _netMessage.Size >= 4 && BitConverter.ToInt32( _netMessage.Data, 0 ) == -1 )
 			{

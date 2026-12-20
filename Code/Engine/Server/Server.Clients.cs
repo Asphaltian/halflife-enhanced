@@ -191,13 +191,13 @@ partial class Server
 
 	private ServerClient ConnectClient( string userInfo, bool loopback, Connection connection, out string rejectReason )
 	{
-		var address = loopback ? LoopbackAddress : connection.Address;
+		var address = loopback ? LoopbackAddress : Net.GetAddress( connection );
 
 		ServerClient client = null;
 
 		foreach ( var slot in Clients )
 		{
-			if ( (slot.Active || slot.Spawned || slot.Connected) && slot.Address == address )
+			if ( (slot.Active || slot.Spawned || slot.Connected) && (loopback ? slot.Loopback : slot.Connection == connection) )
 			{
 				client = slot;
 				break;

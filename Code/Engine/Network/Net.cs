@@ -2,6 +2,13 @@ namespace GoldSrc;
 
 public static class Net
 {
+	private const string UnknownAddress = "unknown";
+
+	public static string GetAddress( Connection connection )
+	{
+		return connection.Address is UnknownAddress ? connection.SteamId.ToString() : connection.Address;
+	}
+
 	[Rpc.Host]
 	public static void SendConnectPacket( string userInfo )
 	{

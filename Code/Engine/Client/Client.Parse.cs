@@ -143,7 +143,7 @@ partial class Client
 		_clientDll.DirectorMessage( data );
 	}
 
-	private static Exception HostError( string message ) => new InvalidDataException( message );
+	private static Exception HostError( string message ) => new HostErrorException( message );
 
 	private void ParseServerMessage( ArraySegment<byte> packet )
 	{

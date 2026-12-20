@@ -9,6 +9,7 @@ partial class Client
 	private const int MaxSounds = 512;
 	private const int MaxEvents = 256;
 	private const int MaxDecalNames = 512;
+	private const int RenderModelsSize = 2;
 
 	[ConVar( "cl_allowdownload", ConVarFlags.Saved )]
 	public static float AllowDownload { get; set; } = 1f;
@@ -27,8 +28,8 @@ partial class Client
 	private readonly string[] _decalNames = new string[MaxDecalNames];
 
 	private int _modelPrecacheCount;
-	private string _downloadUrl = "";
 	private bool _customDownload;
+	private Scene _renderModels;
 
 	public Model GetModelByIndex( int index ) => index >= 0 && index < MaxModels ? _modelPrecache[index] : null;
 
@@ -106,9 +107,7 @@ partial class Client
 		if ( !url.EndsWith( '/' ) )
 			url = $"{url}/";
 
-		_downloadUrl = url.Length > 127 ? url[..127] : url;
-
-		Con.DPrintf( $"Using {_downloadUrl} as primary download location\n" );
+		Con.DPrintf( $"Using {(url.Length > 127 ? url[..127] : url)} as primary download location\n" );
 	}
 
 	private void ParseResourceList( MessageReader message )
@@ -211,9 +210,6 @@ partial class Client
 			Con.Printf( $"Warning! File {fileName} missing during demo playback.\n" );
 			return true;
 		}
-
-		if ( _downloadUrl.Length != 0 )
-			throw new NotSupportedException( "HTTP download is not ported" );
 
 		buffer.WriteByte( Server.StringCommand );
 		buffer.WriteString( $"dlfile {fileName}" );
@@ -468,6 +464,37 @@ partial class Client
 		return true;
 	}
 
+	private void LoadRenderModels()
+	{
+		var scene = new Scene();
+
+		using var bitmap = new Bitmap( RenderModelsSize, RenderModelsSize );
+		using var frame = CreateLoadingFrame( RenderModelsSize, RenderModelsSize );
+
+		using ( scene.Push() )
+		{
+			foreach ( var model in _modelPrecache )
+			{
+				if ( model?.RenderModel is { IsError: false } renderModel )
+					new GameObject( true, model.Name ).AddComponent<ModelRenderer>().Model = renderModel;
+			}
+
+			var camera = new GameObject( true, "camera" ).AddComponent<CameraComponent>();
+
+			camera.AddCommandList( CreateLoadingGrab( frame ), Sandbox.Rendering.Stage.AfterPostProcess );
+			camera.RenderToBitmap( bitmap, false );
+		}
+
+		_renderModels?.Destroy();
+		_renderModels = scene;
+	}
+
+	private void ReleaseRenderModels()
+	{
+		_renderModels?.Destroy();
+		_renderModels = null;
+	}
+
 	private void RegisterResources( SizeBuf buffer )
 	{
 		if ( _customDownload || (_signon == SignOns && _state == ClientState.Active) )
@@ -529,6 +556,7 @@ partial class Client
 		ClearDecals();
 		LoadSky();
 		LoadFacepunchWorld( world.Name );
+		LoadRenderModels();
 		InitLevel();
 		LoadWaterPalettes();
 		CreateLightVolume( world.Name );

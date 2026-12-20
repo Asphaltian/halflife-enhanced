@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using Sandbox.Mounting;
 
 namespace GoldSrc;
@@ -216,6 +217,14 @@ partial class Server
 			_modelNames.Add( model.Name );
 			_modelFlags.Add( Resource.FatalIfMissing );
 		}
+	}
+
+	public static async Task<byte[]> LoadMapFile( string fileName )
+	{
+		if ( UsingFacepunchMount )
+			return (await Facepunch.FacepunchMap.LoadAsync( fileName ))?.Bsp;
+
+		return MountUtility.FindLoader( GetMountPath( fileName ) ) is { } loader ? await loader.GetOrCreate() as byte[] : null;
 	}
 
 	public static byte[] LoadMountFile( string fileName )

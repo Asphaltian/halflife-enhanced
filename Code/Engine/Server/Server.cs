@@ -134,11 +134,7 @@ public sealed partial class Server : GameObjectSystem<Server>, IHotloadManaged
 
 		await Client.ContinueProgressBar( 3 );
 
-		var data = UsingFacepunchMount
-			? (await Facepunch.FacepunchMap.LoadAsync( modelName ))?.Bsp
-			: MountUtility.FindLoader( GetMountPath( modelName ) ) is { } loader ? await loader.GetOrCreate() as byte[] : null;
-
-		if ( data is null )
+		if ( await LoadMapFile( modelName ) is not { } data )
 		{
 			Con.Printf( $"Couldn't spawn server {modelName}\n" );
 			return false;
