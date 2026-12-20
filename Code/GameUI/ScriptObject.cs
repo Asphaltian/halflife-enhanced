@@ -434,20 +434,23 @@ public class Description
 		}
 	}
 
-	protected static string ReadScript( string fileName )
+	protected bool ReadScript( string fileName )
 	{
-		return FileSystem.Data.FileExists( fileName ) ? FileSystem.Data.ReadAllText( fileName ) : Server.LoadMountText( fileName );
-	}
+		if ( FileSystem.Data.FileExists( fileName ) )
+			ReadFromBuffer( FileSystem.Data.ReadAllText( fileName ) );
 
-	public virtual bool InitFromFile( string fileName )
-	{
-		if ( ReadScript( fileName ) is not { } text )
+		if ( Objects.Count != 0 )
+			return true;
+
+		if ( (Server.LoadMountText( fileName ) ?? Server.ReadMetadata( fileName )) is not { } text )
 			return false;
 
 		ReadFromBuffer( text );
 
 		return true;
 	}
+
+	public virtual bool InitFromFile( string fileName ) => ReadScript( fileName );
 
 	public void TransferCurrentValues()
 	{
@@ -546,8 +549,7 @@ public sealed class InfoDescription : Description
 
 		var defaults = new InfoDescription();
 
-		if ( ReadScript( "user_default.scr" ) is { } text )
-			defaults.ReadFromBuffer( text );
+		defaults.ReadScript( "user_default.scr" );
 
 		foreach ( var scriptObject in defaults.Objects )
 		{

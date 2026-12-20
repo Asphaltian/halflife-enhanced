@@ -82,6 +82,7 @@ partial class Server
 			".wav" => ".cue",
 			".tga" => ".font",
 			".bmp" => ".pose",
+			".scr" => ".txt",
 			_ => null
 		};
 
