@@ -30,14 +30,15 @@ public sealed class BasePanel : Panel
 	private Texture _storeBackground;
 	private int _backgroundWide;
 	private int _backgroundTall;
-	private BackgroundState _backgroundState;
 
 	public BasePanel( GameUi gameUi ) : base( gameUi.Vgui, null, "BasePanel" )
 	{
 		_gameUi = gameUi;
 	}
 
-	public void SetBackgroundRenderState( BackgroundState state ) => _backgroundState = state;
+	public BackgroundState BackgroundRenderState { get; private set; }
+
+	public void SetBackgroundRenderState( BackgroundState state ) => BackgroundRenderState = state;
 
 	public override void OnChildAdded( Panel child )
 	{
@@ -100,7 +101,7 @@ public sealed class BasePanel : Panel
 			return;
 		}
 
-		if ( _backgroundState is BackgroundState.Menu or BackgroundState.Loading )
+		if ( BackgroundRenderState is BackgroundState.Menu or BackgroundState.Loading )
 			DrawBackgroundImage();
 	}
 

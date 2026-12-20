@@ -10,6 +10,10 @@ public sealed class LoadingDialog : Frame
 
 	private int _rangeMin;
 	private int _rangeMax;
+	private int _progressPoint;
+	private string _statusText = "";
+	private string _failureReason;
+	private string _extendedReason;
 
 	public LoadingDialog( Vgui vgui, Panel parent ) : base( vgui, parent, "LoadingDialog" )
 	{
@@ -42,6 +46,9 @@ public sealed class LoadingDialog : Frame
 
 	public void Open()
 	{
+		_failureReason = null;
+		_extendedReason = null;
+
 		SetTitle( "#GameUI_Loading" );
 
 		Vgui.Surface.RestrictPaintToSinglePanel( this );
@@ -53,10 +60,24 @@ public sealed class LoadingDialog : Frame
 		if ( !ModInfo.IsSinglePlayerOnly && !ModInfo.GameName.Equals( "Opposing Force", StringComparison.OrdinalIgnoreCase ) )
 			_infoLabel.SetVisible( true );
 
-		_infoLabel.SetText( "" );
+		SetStatusText( "" );
 
 		_cancelButton.SetText( "#GameUI_Cancel" );
 		_cancelButton.SetCommand( "Cancel" );
+	}
+
+	public void RestoreFrom( LoadingDialog previous )
+	{
+		if ( previous._failureReason is not null )
+		{
+			DisplayGenericError( previous._failureReason, previous._extendedReason );
+			return;
+		}
+
+		SetProgressRange( previous._rangeMin, previous._rangeMax );
+		SetProgressPoint( previous._progressPoint );
+		Open();
+		SetStatusText( previous._statusText );
 	}
 
 	public void SetProgressRange( int min, int max )
@@ -67,13 +88,23 @@ public sealed class LoadingDialog : Frame
 
 	public void SetProgressPoint( int progressPoint )
 	{
+		_progressPoint = progressPoint;
+
 		_progress.SetProgress( (float)progressPoint / (float)(_rangeMax - _rangeMin) );
 	}
 
-	public void SetStatusText( string statusText ) => _infoLabel.SetText( statusText );
+	public void SetStatusText( string statusText )
+	{
+		_statusText = statusText;
+
+		_infoLabel.SetText( statusText );
+	}
 
 	public void DisplayGenericError( string failureReason, string extendedReason )
 	{
+		_failureReason = failureReason;
+		_extendedReason = extendedReason;
+
 		SetupControlSettingsForErrorDisplay( "Resource/LoadingDialogError.res" );
 
 		if ( string.IsNullOrEmpty( extendedReason ) )

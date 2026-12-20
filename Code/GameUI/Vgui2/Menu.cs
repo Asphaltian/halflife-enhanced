@@ -267,6 +267,8 @@ public class Menu : Panel
 		_recalculateWidth = false;
 	}
 
+	public int CurrentlyHighlightedItem => _currentlyHighlightedItem;
+
 	public void ClearCurrentlyHighlightedItem() => SetCurrentlyHighlightedItemInternal( -1 );
 
 	private void SetCurrentlyHighlightedItemInternal( int itemID )

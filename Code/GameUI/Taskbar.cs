@@ -90,6 +90,8 @@ public sealed class Taskbar : EditablePanel
 		return commands;
 	}
 
+	public void CloseOptionsDialog() => _optionsDialog?.Close();
+
 	private PlayerListDialog _playerListDialog;
 	private ServerBrowserDialog _serverBrowserDialog;
 	private LoadGameDialog _loadGameDialog;
@@ -150,12 +152,28 @@ public sealed class Taskbar : EditablePanel
 		foreach ( var key in data.Keys )
 		{
 			var label = key.GetString( "label", "<unknown>" );
+			var command = key.GetString( "command", null );
 
-			_gameMenu.AddMenuItem( key.GetString( "name", label ), label, key.GetString( "command", null ), this, key.GetString( "HelpText", null ), key );
+			if ( string.Equals( command, "Quit", StringComparison.OrdinalIgnoreCase ) )
+				continue;
+
+			_gameMenu.AddMenuItem( key.GetString( "name", label ), label, command, this, key.GetString( "HelpText", null ), key );
 		}
 	}
 
 	public void RunFrame() => InvalidateLayout();
+
+	public void RestoreState( Taskbar previous )
+	{
+		_inGame = previous._inGame;
+		_stateChangeTime = previous._stateChangeTime;
+	}
+
+	public void RestoreGameMenu( Taskbar previous )
+	{
+		if ( previous._gameMenu is not null )
+			_gameMenu?.RestoreFrom( previous._gameMenu );
+	}
 
 	public void OnGameUIActivated() => _gameMenu?.Reopen();
 
@@ -542,26 +560,6 @@ public sealed class Taskbar : EditablePanel
 
 			_createMultiplayerGameDialog.Activate();
 		}
-		else if ( command.Equals( "Quit", StringComparison.OrdinalIgnoreCase ) )
-		{
-			var box = new QueryBox( Vgui, "#GameUI_QuitConfirmationTitle", "#GameUI_QuitConfirmationText", this );
-
-			box.SetOKButtonText( "#GameUI_Quit" );
-			box.SetOKCommand( new Message( "Command" ) { Text = "QuitNoConfirm" } );
-			box.SetCancelCommand( new Message( "Command" ) { Text = "ReleaseModalWindow" } );
-			box.AddActionSignalTarget( this );
-			box.DoModal( null );
-
-			Vgui.Surface.RestrictPaintToSinglePanel( box );
-		}
-		else if ( command.Equals( "QuitNoConfirm", StringComparison.OrdinalIgnoreCase ) )
-		{
-			Client.ClientCmd( "quit" );
-
-			SetVisible( false );
-
-			Vgui.Surface.RestrictPaintToSinglePanel( this );
-		}
 		else if ( command.Equals( "ResumeGame", StringComparison.OrdinalIgnoreCase ) )
 		{
 			Client.Current?.HideGameUi();
@@ -569,10 +567,6 @@ public sealed class Taskbar : EditablePanel
 		else if ( command.Equals( "Disconnect", StringComparison.OrdinalIgnoreCase ) )
 		{
 			Client.ClientCmd( "disconnect" );
-		}
-		else if ( command.Equals( "ReleaseModalWindow", StringComparison.OrdinalIgnoreCase ) )
-		{
-			Vgui.Surface.RestrictPaintToSinglePanel( null );
 		}
 		else if ( command.IndexOf( "engine ", StringComparison.Ordinal ) is >= 0 and var index )
 		{

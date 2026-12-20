@@ -84,10 +84,4 @@
 		"OnlyInGame" "1"
 		"notmulti" "1"
 	}
-	"21"
-	{
-		"label" "#GameUI_GameMenu_Quit"
-		"command" "Quit"
-		"HelpText" "#GameUI_MainMenu_Hint_QuitGame"
-	}
 }

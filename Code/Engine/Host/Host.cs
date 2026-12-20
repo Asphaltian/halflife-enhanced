@@ -89,6 +89,20 @@ public static partial class Host
 			ChangeScene( MenuScene );
 	}
 
+	private static async Task EnterGameScene()
+	{
+		if ( !Game.IsOnMenu )
+			return;
+
+		ChangeScene( GameScene );
+
+		if ( Client.Current is not { } client )
+			return;
+
+		await client.UpdateScreenPresented();
+		await client.UpdateScreenPresented();
+	}
+
 	private static void ChangeScene( string scene )
 	{
 		var options = new SceneLoadOptions { ShowLoadingScreen = false };
@@ -193,6 +207,8 @@ public static partial class Host
 				Con.Printf( $"map change failed: '{mapName}' not found on server.\n" );
 				return;
 			}
+
+			await EnterGameScene();
 
 			await Client.StartProgressBar( "Server", 24 );
 			await Client.SetProgressBarStatusText( "#GameUI_StartingServer" );
@@ -414,8 +430,7 @@ public static partial class Host
 			if ( shutdown )
 				server.ShutdownServer();
 
-			if ( Game.IsOnMenu )
-				ChangeScene( GameScene );
+			await EnterGameScene();
 
 			client?.ClearMemory();
 

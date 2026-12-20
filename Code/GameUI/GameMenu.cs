@@ -207,6 +207,21 @@ public sealed class GameMenu : Menu
 
 	public void Reopen() => _reopen = true;
 
+	public void RestoreFrom( GameMenu previous )
+	{
+		_reopen = previous._reopen;
+		_appearing = previous._appearing;
+		_appearStart = previous._appearStart;
+
+		if ( _reopen || _appearing )
+			return;
+
+		foreach ( var child in Children )
+			child.SetPaintEnabled( true );
+
+		SetCurrentlyHighlightedItem( previous.CurrentlyHighlightedItem );
+	}
+
 	public int AddMenuItem( string itemName, string itemText, string command, Panel target, string helpText, KeyValues userData )
 	{
 		var item = new GameMenuItem( this, itemName );
@@ -314,8 +329,6 @@ public sealed class GameMenu : Menu
 		if ( changing )
 			_reopen = true;
 
-		var platformMenu = Game.IsOnMenu && !Application.IsEditor && !Application.IsStandalone;
-
 		foreach ( var child in Children )
 		{
 			if ( child is not GameMenuItem { UserData: { } data } item )
@@ -332,8 +345,6 @@ public sealed class GameMenu : Menu
 			else if ( inGame && !multiplayer && data.GetInt( "notsingle" ) != 0 )
 				visible = false;
 			else if ( SteamLaunch && data.GetInt( "notsteam" ) != 0 )
-				visible = false;
-			else if ( platformMenu && string.Equals( data.GetString( "command", null ), "Quit", System.StringComparison.OrdinalIgnoreCase ) )
 				visible = false;
 
 			item.HelpText?.SetVisible( !inGame && visible );

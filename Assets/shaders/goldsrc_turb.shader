@@ -2,7 +2,6 @@
 
 Mode( Forward );
 Mode( Depth );
-#include "sbox/common_features.slangh"
 
 Feature( F_TRANSLUCENT, 0..1, "Translucent" );
 

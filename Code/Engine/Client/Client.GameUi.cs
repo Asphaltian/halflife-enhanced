@@ -43,33 +43,21 @@ partial class Client
 		var width = (int)area.Width;
 		var height = (int)area.Height;
 
-		if ( _gameUi is not null && (_gameUi.ScreenWide != width || _gameUi.ScreenTall != height) )
+		var multiplayer = inGame && MaxClients > 1;
+
+		if ( _gameUi is null || _gameUi.ScreenWide != width || _gameUi.ScreenTall != height )
 		{
 			var previous = _gameUi;
 
 			ServerBrowserDialog.Instance = null;
 
 			_gameUi = new GameUi( width, height );
-
-			if ( _gameUiActivated )
-				_gameUi.ActivateGameUI();
-			else
-				_gameUi.HideGameUI();
-
-			_gameUi.RestoreFrom( previous );
-		}
-
-		if ( _gameUi is null )
-		{
-			_gameUi = new GameUi( width, height );
-
-			if ( _gameUiActivated )
-				_gameUi.ActivateGameUI();
+			_gameUi.Start( previous, _gameUiActivated, inGame, multiplayer );
 		}
 
 		_hudCanvas ??= HudCanvas.Create( this );
 
-		_gameUi.Frame( width, height, area.Position, inGame, inGame && MaxClients > 1, Mouse.Position );
+		_gameUi.Frame( width, height, area.Position, inGame, multiplayer, Mouse.Position );
 
 		if ( !inGame )
 			_hudDraws.Clear();

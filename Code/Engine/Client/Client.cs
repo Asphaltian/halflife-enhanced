@@ -95,6 +95,9 @@ public sealed partial class Client : GameObjectSystem<Client>, ISceneStartup, IS
 		else
 			CdAudio.Init();
 
+		if ( Networking.IsConnecting )
+			GameUI.StoreArt.ShowLoadingScreen();
+
 		Listen( Stage.StartUpdate, 0, Frame, "Client" );
 
 		Delta.InitRegistry();
@@ -185,6 +188,10 @@ public sealed partial class Client : GameObjectSystem<Client>, ISceneStartup, IS
 		if ( !Host.Loading )
 		{
 			Host.Frame();
+
+			if ( Current != this )
+				return;
+
 			CdAudio.Frame();
 		}
 

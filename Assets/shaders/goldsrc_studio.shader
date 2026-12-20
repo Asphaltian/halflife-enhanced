@@ -2,7 +2,6 @@
 
 Mode( Forward );
 Mode( Depth, S_MODE_DEPTH );
-#include "sbox/common_features.slangh"
 
 Feature( F_FLATSHADE, 0..1, "Studio" );
 Feature( F_CHROME, 0..1, "Studio" );

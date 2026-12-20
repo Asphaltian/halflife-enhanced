@@ -9,6 +9,7 @@ public static class StoreArt
 	private readonly record struct Glow( int X, int Y, int Wide, int Tall, int Dilate, float Sigma, float Gain, int Peak );
 
 	private const string Address = "https://cdn.cloudflare.steamstatic.com/steam/apps/70/";
+	private const string PageAddress = $"{Address}page_bg_raw.jpg";
 
 	private const int LayoutWide = 3840;
 	private const int LayoutTall = 1600;
@@ -54,6 +55,8 @@ public static class StoreArt
 	private static Task<bool> _sources;
 	private static Bitmap _page;
 	private static Bitmap _logo;
+
+	public static void ShowLoadingScreen() => LoadingScreen.Media = PageAddress;
 
 	public static Texture Background()
 	{
@@ -128,7 +131,7 @@ public static class StoreArt
 
 		try
 		{
-			page = await Http.RequestBytesAsync( $"{Address}page_bg_raw.jpg" );
+			page = await Http.RequestBytesAsync( PageAddress );
 			logo = await Http.RequestBytesAsync( $"{Address}logo.png" );
 		}
 		catch ( HttpRequestException )

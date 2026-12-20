@@ -1,7 +1,6 @@
 #include "sbox/pass.slangh"
 
 Mode( Forward );
-#include "sbox/common_features.slangh"
 
 Feature( F_TRANSLUCENT, 0..1, "Translucent" );
 

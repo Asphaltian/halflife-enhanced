@@ -2,7 +2,6 @@
 
 Mode( Forward );
 Mode( Depth, S_MODE_DEPTH );
-#include "sbox/common_features.slangh"
 
 Feature( F_MASKED, 0..1, "GoldSrc" );
 

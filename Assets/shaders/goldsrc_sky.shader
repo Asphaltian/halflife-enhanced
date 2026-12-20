@@ -1,7 +1,6 @@
 #include "sbox/pass.slangh"
 
 Mode( Forward );
-#include "sbox/common_features.slangh"
 
 #include "sbox/shared.slangh"
 

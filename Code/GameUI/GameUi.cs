@@ -9,6 +9,7 @@ public sealed class GameUi
 	private int _screenTall;
 
 	private const int MaxConnectCommandLength = 128;
+	private const int UnsettledFrames = 2;
 
 	private GameServerItem _connectedServer;
 
@@ -53,6 +54,30 @@ public sealed class GameUi
 		Taskbar.SetVisible( false );
 
 		_staticPanel.SetBackgroundRenderState( BackgroundState.Menu );
+	}
+
+	public void Start( GameUi previous, bool activated, bool levelLoaded, bool multiplayer )
+	{
+		Taskbar.SetVisible( true );
+
+		if ( previous is null )
+			Taskbar.OnCommand( "OpenOptionsDialog" );
+		else
+			Taskbar.RestoreState( previous.Taskbar );
+
+		for ( var i = 0; i < UnsettledFrames; i++ )
+			RunFrame( _screenWide, _screenTall, levelLoaded, multiplayer );
+
+		if ( previous is null )
+			Taskbar.CloseOptionsDialog();
+
+		if ( activated )
+			ActivateGameUI();
+		else
+			HideGameUI();
+
+		if ( previous is not null )
+			RestoreFrom( previous );
 	}
 
 	public void ActivateGameUI()
@@ -109,12 +134,22 @@ public sealed class GameUi
 
 	public int ScreenTall => _screenTall;
 
-	public void RestoreFrom( GameUi previous )
+	private void RestoreFrom( GameUi previous )
 	{
 		_connectedServer = previous._connectedServer;
 
+		Taskbar.RestoreGameMenu( previous.Taskbar );
+
 		foreach ( var command in previous.Taskbar.OpenDialogCommands() )
 			Taskbar.OnCommand( command );
+
+		_staticPanel.SetBackgroundRenderState( previous._staticPanel.BackgroundRenderState );
+
+		if ( previous.CurrentLoadingDialog is not { } dialog )
+			return;
+
+		_loadingDialog = new LoadingDialog( Vgui, _staticPanel );
+		_loadingDialog.RestoreFrom( dialog );
 	}
 
 	public void LoadingStarted( string resourceType, string resourceName )

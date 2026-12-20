@@ -241,7 +241,11 @@ public static class Cmd
 		if ( Argv( 0 ).Equals( "connect", StringComparison.OrdinalIgnoreCase ) )
 		{
 			if ( Argc == 2 )
+			{
 				Networking.Connect( Argv( 1 ) );
+
+				GameUI.StoreArt.ShowLoadingScreen();
+			}
 
 			return;
 		}
