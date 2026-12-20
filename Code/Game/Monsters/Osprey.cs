@@ -556,7 +556,7 @@ public class Osprey : BaseMonster
 		Server.MessageEnd();
 	}
 
-	public override void TraceAttack( BaseEntity attacker, float damage, Vector3 direction, in Trace trace, int damageType )
+	public override void TraceAttack( BaseEntity attacker, float damage, Vector3 direction, Trace trace, int damageType )
 	{
 		if ( trace.HitGroup == 3 )
 		{

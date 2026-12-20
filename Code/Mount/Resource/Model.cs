@@ -5,13 +5,25 @@ using Sandbox.Mounting;
 
 namespace GoldSrcMount;
 
-partial class ModelLoader( string filePath ) : ResourceLoader<HalfLifeMount>
+class ModelLoader( string filePath ) : ResourceLoader<HalfLifeMount>
 {
-	private Dictionary<int, Material> _materials;
+	private StudioModel _model;
 
 	protected override object Load()
 	{
-		var data = Host.ReadFile( filePath );
+		_model = new StudioModel( Host, filePath, Path );
+
+		return _model.Create();
+	}
+}
+
+partial class StudioModel( IFileHost host, string filePath, string resourcePath )
+{
+	private Dictionary<int, Material> _materials;
+
+	public Model Create()
+	{
+		var data = host.ReadFile( filePath );
 		var ms = new MemoryStream( data );
 		var mdlFile = Mdl.File.FromStream( ms );
 		var textureMdl = mdlFile;
@@ -19,10 +31,10 @@ partial class ModelLoader( string filePath ) : ResourceLoader<HalfLifeMount>
 
 		if ( mdlFile.Header.NumTextures == 0 )
 		{
-			var texturePath = System.IO.Path.ChangeExtension( filePath, null ) + "t.mdl";
-			if ( Host.FileSystem.FileExists( texturePath ) )
+			var texturePath = Path.ChangeExtension( filePath, null ) + "t.mdl";
+			if ( host.FileExists( texturePath ) )
 			{
-				textureMdl = Mdl.File.FromStream( new MemoryStream( Host.ReadFile( texturePath ) ) );
+				textureMdl = Mdl.File.FromStream( new MemoryStream( host.ReadFile( texturePath ) ) );
 			}
 		}
 
@@ -35,10 +47,10 @@ partial class ModelLoader( string filePath ) : ResourceLoader<HalfLifeMount>
 		{
 			for ( int i = 1; i < mdlFile.Header.NumSeqGroups; i++ )
 			{
-				var seqPath = System.IO.Path.ChangeExtension( filePath, null ) + $"{i:D2}.mdl";
-				if ( Host.FileSystem.FileExists( seqPath ) )
+				var seqPath = Path.ChangeExtension( filePath, null ) + $"{i:D2}.mdl";
+				if ( host.FileExists( seqPath ) )
 				{
-					seqGroups.Add( new BinaryReader( new MemoryStream( Host.ReadFile( seqPath ) ) ) );
+					seqGroups.Add( new BinaryReader( new MemoryStream( host.ReadFile( seqPath ) ) ) );
 				}
 			}
 		}
@@ -50,7 +62,7 @@ partial class ModelLoader( string filePath ) : ResourceLoader<HalfLifeMount>
 			seq.Dispose();
 		}
 
-		var builder = Model.Builder.WithName( Path );
+		var builder = Model.Builder.WithName( resourcePath );
 
 		var mdlBones = mdlFile.Bones.ToArray();
 		var skeletonTransforms = new List<(Transform tx, int parent)>();
@@ -239,7 +251,7 @@ partial class ModelLoader( string filePath ) : ResourceLoader<HalfLifeMount>
 	{
 		textureMdl.GetTextureData( textureIndex, out var name, out var width, out var height, out var flags );
 
-		var material = Material.Create( $"{Path}/{name}.vmat", "goldsrc_studio", false );
+		var material = Material.Create( $"{resourcePath}/{name}.vmat", "goldsrc_studio", false );
 		if ( material is null )
 			return null;
 

@@ -207,12 +207,7 @@ public class WeaponCycler : BasePlayerWeapon
 
 	public override int ItemSlot => 1;
 
-	public override bool GetItemInfo( out ItemInfo info )
-	{
-		info = default;
-
-		return false;
-	}
+	public override ItemInfo? GetItemInfo() => null;
 
 	public override void Spawn()
 	{

@@ -2,7 +2,7 @@ using System;
 
 namespace GoldSrcMount;
 
-partial class ModelLoader
+partial class StudioModel
 {
 	private const float LinearDamping = 0.01f;
 	private const float MinimumHullVolume = 1f;

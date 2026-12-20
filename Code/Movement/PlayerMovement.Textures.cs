@@ -36,17 +36,19 @@ partial class PlayerMovement
 	private static readonly int[] WadeSoundOrder = [1, 2, 3, 4];
 
 	private readonly List<(string Name, char Type)> _textures = [];
-	private bool _textureTypeInit;
+	private int _textureTypeRevision = -1;
 	private int _skipStep;
 
 	private void InitTextureTypes()
 	{
-		if ( _textureTypeInit )
+		if ( _textureTypeRevision == Addons.Revision )
 			return;
 
 		var file = _pmove.LoadFile( "sound/materials.txt" );
 		if ( file is null )
 			return;
+
+		_textures.Clear();
 
 		var position = 0;
 
@@ -85,7 +87,7 @@ partial class PlayerMovement
 		}
 
 		SortTextures();
-		_textureTypeInit = true;
+		_textureTypeRevision = Addons.Revision;
 	}
 
 	private void SortTextures()

@@ -949,6 +949,8 @@ public sealed partial class HalfLifeClientDll : ClientDll
 
 	public override void VidInit()
 	{
+		FindAddonWeapons();
+
 		_hud.VidInit();
 
 		VGuiStartup();

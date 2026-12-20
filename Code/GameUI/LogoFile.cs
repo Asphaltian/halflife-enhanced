@@ -24,16 +24,16 @@ public static class LogoFile
 
 	public static List<string> Find()
 	{
-		if ( !Server.UsingFacepunchMount )
-			return Server.FindFiles( "logos", ".bmp" );
+		var found = Server.FindFiles( "logos", ".bmp" );
 
-		var found = new List<string>();
+		if ( !Server.UsingFacepunchMount )
+			return found;
 
 		foreach ( var fileName in Server.FindFiles( SpraypaintDirectory, ".vtex" ) )
 		{
 			var name = Path.GetFileNameWithoutExtension( fileName ).ToLowerInvariant();
 
-			if ( name != DefaultDecalName )
+			if ( name != DefaultDecalName && !found.Contains( $"{name}.bmp", StringComparer.OrdinalIgnoreCase ) )
 				found.Add( $"{name}.bmp" );
 		}
 
@@ -42,7 +42,7 @@ public static class LogoFile
 
 	public static byte[] Read( string name )
 	{
-		if ( !Server.UsingFacepunchMount )
+		if ( !Server.UsingFacepunchMount || Addons.FileExists( $"logos/{name}.bmp" ) )
 			return Server.ReadFile( $"logos/{name}.bmp" );
 
 		if ( Server.FindMountPath( $"{SpraypaintDirectory}/{name}", ".vtex" ) is not { } path || Texture.Load( $"{path}.vtex" ) is not { IsError: false } texture )

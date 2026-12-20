@@ -59,6 +59,9 @@ public static class GameCvars
 	[ConVar( "mp_chattime", ConVarFlags.Replicated )]
 	private static float MpChattime { get; set => GoldSrc.Server.SetServerCvar( "mp_chattime", ref field, value ); } = 10f;
 
+	[ConVar( "mp_gamemode", ConVarFlags.Replicated )]
+	private static string MpGamemode { get; set => GoldSrc.Server.SetServerCvar( "mp_gamemode", ref field, value ); } = "";
+
 	[ConVar( "sv_busters" )]
 	private static float SvBusters { get; set; } = 0f;
 

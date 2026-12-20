@@ -93,6 +93,10 @@ float2 g_vTextureSize < Default2( 64.0, 64.0 ); >;
 float g_flHasBoneOrigins < Attribute( "HasBoneOrigins" ); Default( 0.0 ); >;
 float g_flHasBoneFx < Attribute( "HasBoneFx" ); Default( 0.0 ); >;
 float g_flDepthRange < Attribute( "DepthRange" ); Default( 1.0 ); >;
+float g_flHasGlowShell < Attribute( "HasGlowShell" ); Default( 0.0 ); >;
+float g_flGlowShellScale < Attribute( "GlowShellScale" ); Default( 0.0 ); >;
+float3 g_vGlowShellOrigin < Attribute( "GlowShellOrigin" ); Default3( 0.0, 0.0, 0.0 ); >;
+float3 g_vGlowShellColor < Attribute( "GlowShellColor" ); Default3( 0.0, 0.0, 0.0 ); >;
 Texture2D g_tBoneOrigins < Attribute( "BoneOrigins" ); >;
 Texture2D g_tBoneFx < Attribute( "BoneFx" ); >;
 
@@ -174,9 +178,9 @@ float3 Lambert( float3 position, float3 normal, float3 source )
 		ScreenGamma( LinearGamma( source.z ) + add.z ) );
 }
 
-float2 Chrome( float3 normal, float3 boneOrigin )
+float2 Chrome( float3 normal, float3 boneOrigin, float3 chromeOrigin )
 {
-	float3 forward = normalize( boneOrigin - g_vCameraPositionWs );
+	float3 forward = normalize( boneOrigin - chromeOrigin );
 	float3 right = cross( g_vCameraDirWs, g_vCameraUpDirWs );
 	float3 chromeUp = normalize( cross( forward, right ) );
 	float3 chromeRight = normalize( cross( chromeUp, forward ) );
@@ -184,6 +188,11 @@ float2 Chrome( float3 normal, float3 boneOrigin )
 	float2 chrome = float2( dot( normal, chromeRight ), dot( normal, chromeUp ) );
 
 	return trunc( ( chrome + 1.0 ) * 32.0 * 1024.0 ) / 1024.0 / g_vTextureSize;
+}
+
+float3 BoneOrigin( uint boneIndex, float3 position )
+{
+	return g_flHasBoneOrigins > 0.0 ? g_tBoneOrigins.Load( int3( (int)( boneIndex & 0xff ), 0, 0 ) ).xyz : position;
 }
 
 [shader( "vertex" )] PixelInput MainVs( VertexInput v )
@@ -209,12 +218,17 @@ float2 Chrome( float3 normal, float3 boneOrigin )
 	#endif
 
 	#if S_CHROME
-		float3 boneOrigin = i.vPositionWs;
+		i.vTextureCoords.xy = Chrome( i.vNormalWs, BoneOrigin( v.nBoneIndex, i.vPositionWs ), g_vCameraPositionWs );
+	#endif
 
-		if ( g_flHasBoneOrigins > 0.0 )
-			boneOrigin = g_tBoneOrigins.Load( int3( (int)( v.nBoneIndex & 0xff ), 0, 0 ) ).xyz;
-
-		i.vTextureCoords.xy = Chrome( i.vNormalWs, boneOrigin );
+	#if D_RENDER_MODE == kRenderTransAdd
+		if ( g_flHasGlowShell > 0.0 )
+		{
+			i.vVertexColor = float4( g_vGlowShellColor, 1.0 );
+			i.vTextureCoords.xy = Chrome( i.vNormalWs, BoneOrigin( v.nBoneIndex, i.vPositionWs ), g_vGlowShellOrigin );
+			i.vPositionWs.xyz += i.vNormalWs * g_flGlowShellScale;
+			i.vPositionPs = Position3WsToPs( i.vPositionWs.xyz );
+		}
 	#endif
 
 	PixelInput o = FinalizeVertex( i );

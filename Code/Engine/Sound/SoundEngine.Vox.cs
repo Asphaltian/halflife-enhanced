@@ -36,7 +36,10 @@ partial class SoundEngine
 				continue;
 
 			foreach ( var path in _vox.WordPaths( text ) )
-				_waves.Request( path, false );
+			{
+				if ( !Addons.FileExists( SoundPath( path ) ) )
+					_waves.Request( path, false );
+			}
 		}
 	}
 
@@ -54,7 +57,7 @@ partial class SoundEngine
 
 		foreach ( var path in _vox.WordPaths( text ) )
 		{
-			if ( _vox.HasWord( path ) )
+			if ( _vox.HasWord( path ) || Addons.FileExists( SoundPath( path ) ) )
 				continue;
 
 			_waves.Request( path, true );

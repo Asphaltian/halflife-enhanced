@@ -27,7 +27,8 @@ public sealed class BrushModel : Model
 
 	public static BrushModel[] Load( File file, string name, string mountPath )
 	{
-		var map = Server.UsingFacepunchMount ? Facepunch.FacepunchMap.Find( name ) : null;
+		var addon = Addons.Find( name, out var path );
+		var map = addon is null && Server.UsingFacepunchMount ? Facepunch.FacepunchMap.Find( name ) : null;
 
 		if ( map is { HasHulls: false } )
 			return Load( file, name, map );
@@ -47,7 +48,7 @@ public sealed class BrushModel : Model
 				Mins = subModel.Mins - 1f,
 				Maxs = subModel.Maxs + 1f,
 				Hulls = CreateHulls( file, subModel, hull0 ),
-				RenderModel = map is not null ? map.CreateRenderModel( i ) : Sandbox.Model.Load( i == 0 ? $"{mountPath}.vmdl" : $"{mountPath}/{i}.vmdl" )
+				RenderModel = addon?.LoadBrushModel( path, i ) ?? map?.CreateRenderModel( i ) ?? Sandbox.Model.Load( i == 0 ? $"{mountPath}.vmdl" : $"{mountPath}/{i}.vmdl" )
 			};
 		}
 

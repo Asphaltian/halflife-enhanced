@@ -112,7 +112,7 @@ public class MessageBox : Frame
 	}
 }
 
-public sealed class QueryBox : MessageBox
+public class QueryBox : MessageBox
 {
 	private readonly Button _cancelButton;
 
@@ -130,6 +130,13 @@ public sealed class QueryBox : MessageBox
 		OkButton.TabPosition = 1;
 
 		_cancelButton.TabPosition = 2;
+	}
+
+	public void SetCancelButtonText( string text )
+	{
+		_cancelButton.SetText( text );
+
+		InvalidateLayout();
 	}
 
 	public void SetOKCommand( Message message ) => _okCommand = message;

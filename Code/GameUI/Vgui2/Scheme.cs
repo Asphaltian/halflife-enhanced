@@ -203,7 +203,7 @@ public sealed class Scheme
 		if ( name.Equals( "Trebuchet MS", StringComparison.OrdinalIgnoreCase ) )
 			return (weight >= BoldWeight ? "fonts/trebucbd.ttf" : "fonts/trebuc.ttf", false);
 
-		if ( name.Equals( "Tahoma", StringComparison.OrdinalIgnoreCase ) && weight == 0 )
+		if ( name.Equals( "Tahoma", StringComparison.OrdinalIgnoreCase ) && weight < SemiBoldWeight )
 			return ("fonts/tahoma.ttf", false);
 
 		if ( name.Equals( "Verdana", StringComparison.OrdinalIgnoreCase ) && weight == SemiBoldWeight )

@@ -25,6 +25,8 @@ public static class ModelCache
 		}
 
 		_known.Clear();
+
+		Addons.ClearBrushModels();
 	}
 
 	public static void Add( Model model ) => _known[model.Name] = model;
@@ -46,7 +48,9 @@ public static class ModelCache
 
 	private static Model Load( string name )
 	{
-		if ( Server.UsingFacepunchMount && LoadMetadata( name ) is { } metadata )
+		var addon = Addons.Find( name, out var path );
+
+		if ( addon is null && Server.UsingFacepunchMount && LoadMetadata( name ) is { } metadata )
 			return metadata;
 
 		if ( Server.LoadMountFile( name ) is not { } data )
@@ -55,11 +59,20 @@ public static class ModelCache
 		var id = BitConverter.ToInt32( data );
 
 		if ( id == SpriteModel.Id )
-			return SpriteModel.Load( name, data, Server.GetMountPath( name ) );
+			return SpriteModel.Load( name, data, frame => addon is null ? Material.Load( $"{Server.GetMountPath( name )}/{frame}.vmat" ) : addon.LoadSpriteMaterial( path, frame ) );
+
+		if ( id == StudioId && addon is not null && !addon.HasStudioFiles( path ) )
+		{
+			Con.Printf( $"{name} in {addon.Name} is missing its texture or sequence files\n" );
+
+			addon.Hide( path );
+
+			return Load( name );
+		}
 
 		if ( id == StudioId )
 		{
-			var renderModel = Sandbox.Model.Load( $"{Server.GetMountPath( name )}.vmdl" );
+			var renderModel = addon is null ? Sandbox.Model.Load( $"{Server.GetMountPath( name )}.vmdl" ) : addon.LoadStudioModel( path );
 
 			return new StudioModel
 			{

@@ -5,7 +5,7 @@ using Sandbox.Mounting;
 
 namespace GoldSrcMount;
 
-public sealed class HalfLifeMount : BaseGameMount, IBrushModelHost
+public sealed class HalfLifeMount : BaseGameMount, IBrushModelHost, IFileHost
 {
 	internal const string MountIdent = "halflife";
 
@@ -35,6 +35,10 @@ public sealed class HalfLifeMount : BaseGameMount, IBrushModelHost
 	bool IBrushModelHost.HasLightVolumes => true;
 
 	byte[] IBrushModelHost.ReadFile( string path ) => ReadFile( path );
+
+	byte[] IFileHost.ReadFile( string path ) => ReadFile( path );
+
+	bool IFileHost.FileExists( string path ) => FileSystem.FileExists( path );
 
 	char IBrushModelHost.FindTextureType( string name ) => FindTextureType( name );
 

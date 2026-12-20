@@ -58,9 +58,9 @@ public class Crowbar : BasePlayerWeapon
 		_crowbarEvent = PrecacheEvent( 1, "events/crowbar.sc" );
 	}
 
-	public override bool GetItemInfo( out ItemInfo info )
+	public override ItemInfo? GetItemInfo()
 	{
-		info = new ItemInfo
+		return new ItemInfo
 		{
 			Name = ClassName,
 			Ammo1 = null,
@@ -73,8 +73,6 @@ public class Crowbar : BasePlayerWeapon
 			Id = WeaponId,
 			Weight = WeaponWeight
 		};
-
-		return true;
 	}
 
 	public override bool Deploy()

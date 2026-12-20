@@ -191,6 +191,7 @@ public sealed partial class HalfLifeDll : GameDll
 
 	public override void Shutdown()
 	{
+		Plugin.Unload();
 		GameRules = null;
 		LastInflictor = null;
 		LastSpawn = null;
@@ -218,7 +219,7 @@ public sealed partial class HalfLifeDll : GameDll
 				if ( gun is null || !gun.UseDecrement )
 					continue;
 
-				gun.GetItemInfo( out var itemInfo );
+				var itemInfo = gun.GetItemInfo() ?? default;
 
 				if ( itemInfo.Id < 0 || itemInfo.Id >= BasePlayerItem.MaxWeapons )
 					continue;
@@ -315,7 +316,7 @@ public sealed partial class HalfLifeDll : GameDll
 		if ( pl.ActiveItem?.GetWeaponPtr() is not { UseDecrement: true } gun )
 			return;
 
-		gun.GetItemInfo( out var itemInfo );
+		var itemInfo = gun.GetItemInfo() ?? default;
 
 		data.Id = itemInfo.Id;
 
@@ -459,7 +460,7 @@ public sealed partial class HalfLifeDll : GameDll
 			return;
 		}
 
-		if ( GameRules.ClientCommand( player, command ) )
+		if ( GameRules.ClientCommand( player, command ) || Plugin.RunClientCommand( player, command ) )
 			return;
 
 		if ( command.Length > 127 )
@@ -470,7 +471,12 @@ public sealed partial class HalfLifeDll : GameDll
 
 	public override bool ClientConnect( Edict entity, string name, string address, ref string rejectReason )
 	{
-		return GameRules.ClientConnected( entity, name, address, ref rejectReason );
+		if ( GameRules.ClientConnected( entity, name, address ) is not { } reason )
+			return true;
+
+		rejectReason = reason;
+
+		return false;
 	}
 
 	public override void ClientDisconnect( Edict entity )
@@ -500,6 +506,9 @@ public sealed partial class HalfLifeDll : GameDll
 		server.SetOrigin( entity, entity.Origin );
 
 		GameRules.ClientDisconnected( entity );
+
+		if ( entity is Player player )
+			Plugin.Run( x => x.ClientDisconnect( player ) );
 	}
 
 	public override void ClientKill( Edict client )
@@ -528,6 +537,8 @@ public sealed partial class HalfLifeDll : GameDll
 		player.Effects |= Effects.NoInterp;
 		player.IUser1 = 0;
 		player.IUser2 = 0;
+
+		Plugin.Run( x => x.ClientPutInServer( player ) );
 	}
 
 	public override void PlayerCustomization( Edict entity, Customization customization )
@@ -608,6 +619,7 @@ public sealed partial class HalfLifeDll : GameDll
 	public override void StartFrame( Server server )
 	{
 		GameRules?.Think();
+		Plugin.Run( x => x.StartFrame() );
 
 		server.Globals.Teamplay = Cvar.GetFloat( "mp_teamplay" );
 	}
@@ -804,5 +816,7 @@ public sealed partial class HalfLifeDll : GameDll
 		}
 
 		UserMessages.Link();
+
+		Plugin.Run( x => x.ServerActivate() );
 	}
 }

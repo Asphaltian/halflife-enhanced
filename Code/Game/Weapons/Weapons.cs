@@ -115,8 +115,11 @@ public class BasePlayerItem : BaseAnimating
 
 		entity.Precache();
 
-		if ( entity is BasePlayerItem item && item.GetItemInfo( out var info ) )
+		if ( entity is BasePlayerItem item && item.GetItemInfo() is { } info )
 		{
+			if ( ItemInfoArray[info.Id].Name is { } other )
+				Con.Printf( $"{info.Name} has the same weapon id as {other}\n" );
+
 			ItemInfoArray[info.Id] = info;
 
 			if ( !string.IsNullOrEmpty( info.Ammo1 ) )
@@ -127,6 +130,18 @@ public class BasePlayerItem : BaseAnimating
 		}
 
 		server.FreeEdict( entity );
+	}
+
+	private static void PrecacheAddonWeapon( Server server, string className )
+	{
+		try
+		{
+			PrecacheOtherWeapon( server, className );
+		}
+		catch ( Exception exception )
+		{
+			Log.Error( exception, className );
+		}
 	}
 
 	public static void Precache( Server server )
@@ -172,6 +187,9 @@ public class BasePlayerItem : BaseAnimating
 		PrecacheOtherWeapon( server, "weapon_snark" );
 		PrecacheOtherWeapon( server, "weapon_hornetgun" );
 
+		foreach ( var (_, className) in Plugin.FindClasses<BasePlayerItem>() )
+			PrecacheAddonWeapon( server, className );
+
 		if ( HalfLifeDll.GameRules.IsDeathmatch() )
 			Util.PrecacheOther( "weaponbox" );
 
@@ -215,11 +233,7 @@ public class BasePlayerItem : BaseAnimating
 
 	public virtual bool AddDuplicate( BasePlayerItem original ) => false;
 
-	public virtual bool GetItemInfo( out ItemInfo info )
-	{
-		info = default;
-		return false;
-	}
+	public virtual ItemInfo? GetItemInfo() => null;
 
 	public virtual bool CanDeploy() => true;
 
@@ -246,6 +260,17 @@ public class BasePlayerItem : BaseAnimating
 
 	public virtual void ItemPostFrame()
 	{
+	}
+
+	public void PostFrame()
+	{
+		try
+		{
+			ItemPostFrame();
+		}
+		catch ( Exception exception ) when ( Plugin.IsAddonError( this, exception ) )
+		{
+		}
 	}
 
 	public virtual void Drop()

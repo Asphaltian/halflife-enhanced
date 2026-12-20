@@ -2,7 +2,7 @@ using System;
 
 namespace GoldSrcMount;
 
-partial class ModelLoader
+partial class StudioModel
 {
 	private const float AngularDamping = 1.5f;
 	private const float InertiaScale = 10f;

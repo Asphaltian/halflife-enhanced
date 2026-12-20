@@ -27,11 +27,11 @@ public class Python : BasePlayerWeapon
 
 	public override bool UseDecrement => true;
 
-	public override bool GetItemInfo( out ItemInfo info )
+	public override ItemInfo? GetItemInfo()
 	{
 		Id = WeaponId;
 
-		info = new ItemInfo
+		return new ItemInfo
 		{
 			Name = ClassName,
 			Ammo1 = "357",
@@ -45,8 +45,6 @@ public class Python : BasePlayerWeapon
 			Id = WeaponId,
 			Weight = WeaponWeight
 		};
-
-		return true;
 	}
 
 	public override bool AddToPlayer( Player player )

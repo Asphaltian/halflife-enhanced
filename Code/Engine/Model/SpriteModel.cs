@@ -32,7 +32,7 @@ public sealed partial class SpriteModel : Model
 	public SpriteType SpriteType { get; private init; }
 	public SpriteFrame[] Frames { get; private init; }
 
-	public static SpriteModel Load( string name, byte[] data, string mountPath )
+	public static SpriteModel Load( string name, byte[] data, Func<int, Material> loadMaterial )
 	{
 		using var reader = new BinaryReader( new MemoryStream( data ) );
 
@@ -62,7 +62,7 @@ public sealed partial class SpriteModel : Model
 		{
 			if ( reader.ReadInt32() == 0 )
 			{
-				frames[i] = ReadFrame( reader, Material.Load( $"{mountPath}/{i}.vmat" ) );
+				frames[i] = ReadFrame( reader, loadMaterial( i ) );
 				continue;
 			}
 
@@ -139,6 +139,9 @@ public sealed partial class SpriteModel : Model
 
 	public static Texture FrameTexture( string name, int frame )
 	{
+		if ( Addons.Find( name, out var path ) is { } addon )
+			return addon.LoadSpriteTexture( path, frame );
+
 		if ( Server.UsingFacepunchMount )
 			return (ModelCache.ForName( name ) as SpriteModel)?.Frames.ElementAtOrDefault( frame )?.Texture;
 

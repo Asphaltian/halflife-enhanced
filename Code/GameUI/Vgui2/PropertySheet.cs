@@ -231,6 +231,35 @@ public sealed class PropertySheet : Panel
 		page.SetVisible( false );
 	}
 
+	public void DeletePage( PropertyPage page )
+	{
+		var index = _pages.IndexOf( page );
+
+		if ( index < 0 )
+			return;
+
+		var tab = _pageTabs[index];
+
+		if ( _activePage == page )
+		{
+			_activePage = null;
+			_activeTab = null;
+		}
+
+		_pageTabs.RemoveAt( index );
+		_pages.RemoveAt( index );
+
+		tab.MarkForDeletion();
+		page.MarkForDeletion();
+
+		if ( _activePage is null )
+			ChangeActiveTab( Math.Max( index - 1, 0 ) );
+		else
+			_activeTabIndex = _pages.IndexOf( _activePage );
+
+		InvalidateLayout();
+	}
+
 	public void SetActivePage( PropertyPage page )
 	{
 		var index = _pages.IndexOf( page );

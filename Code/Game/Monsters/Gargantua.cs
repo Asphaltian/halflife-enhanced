@@ -567,7 +567,7 @@ public class Gargantua : BaseMonster
 		PrecacheSounds( BreatheSounds );
 	}
 
-	public override void TraceAttack( BaseEntity attacker, float damage, Vector3 direction, in Trace trace, int damageType )
+	public override void TraceAttack( BaseEntity attacker, float damage, Vector3 direction, Trace trace, int damageType )
 	{
 		Util.Alert( AlertType.AiConsole, "CGargantua::TraceAttack\n" );
 

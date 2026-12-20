@@ -13,10 +13,11 @@ public static class SavedGame
 		save.SetString( "ShortName", shortName );
 		save.SetString( "FileName", fileName );
 
-		if ( !Server.SaveReadNameAndComment( shortName, out var mapName, out var comment, out var fileTime ) )
+		if ( !Server.SaveReadNameAndComment( shortName, out var mapName, out var comment, out var fileTime, out var campaign ) )
 			return false;
 
 		save.SetString( "Map", mapName );
+		save.SetString( "Campaign", campaign );
 
 		var elapsedTime = "??";
 
@@ -67,7 +68,7 @@ public static class SavedGame
 		gameList.SetSortColumn( 3 );
 	}
 
-	public static void ScanSavedGames( ListPanel gameList )
+	public static void ScanSavedGames( ListPanel gameList, bool campaignsOnly = false )
 	{
 		foreach ( var file in Server.SaveGameFiles )
 		{
@@ -76,7 +77,7 @@ public static class SavedGame
 
 			var save = new KeyValues( "SavedGame" );
 
-			if ( Parse( file, save ) )
+			if ( Parse( file, save ) && (!campaignsOnly || save.GetString( "Campaign" ).Length > 0) )
 				gameList.AddItem( save, false, false );
 		}
 	}
@@ -86,8 +87,12 @@ public sealed class LoadGameDialog : Frame
 {
 	private readonly ListPanel _gameList;
 
-	public LoadGameDialog( Vgui vgui, Panel parent ) : base( vgui, parent, "LoadGameDialog" )
+	public bool CampaignsOnly { get; }
+
+	public LoadGameDialog( Vgui vgui, Panel parent, bool campaignsOnly = false ) : base( vgui, parent, "LoadGameDialog" )
 	{
+		CampaignsOnly = campaignsOnly;
+
 		SetHdProportional( true );
 		SetBounds( 0, 0, Scaled( 512 ), Scaled( 384 ) );
 		SetMinimumSize( Scaled( 256 ), Scaled( 300 ) );
@@ -111,7 +116,7 @@ public sealed class LoadGameDialog : Frame
 		_gameList = new ListPanel( vgui, this, "listpanel_loadgame" );
 
 		SavedGame.AddColumns( _gameList, this );
-		SavedGame.ScanSavedGames( _gameList );
+		SavedGame.ScanSavedGames( _gameList, campaignsOnly );
 
 		_gameList.SortList();
 		_gameList.SetSingleSelectedItem( _gameList.GetItemIDFromRow( 0 ) );
@@ -134,8 +139,14 @@ public sealed class LoadGameDialog : Frame
 			return;
 		}
 
-		if ( _gameList.GetItem( _gameList.GetSelectedItem( 0 ) )?.GetString( "ShortName" ) is not { Length: > 0 } shortName )
+		if ( _gameList.GetItem( _gameList.GetSelectedItem( 0 ) ) is not { } save || save.GetString( "ShortName" ) is not { Length: > 0 } shortName )
 			return;
+
+		if ( save.GetString( "Campaign" ) is { Length: > 0 } campaign && Workshop.Find( campaign ) is not { IsInstalled: true } )
+		{
+			MissingCampaignDialog.Open( Vgui, campaign, this );
+			return;
+		}
 
 		Client.ClientCmd( $"load {shortName}" );
 

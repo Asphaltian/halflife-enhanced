@@ -51,6 +51,9 @@ public sealed class Surface( Vgui vgui )
 		if ( !forceReload && _textures.TryGetValue( name, out var texture ) )
 			return texture;
 
+		if ( Addons.LoadTexture( $"{name}.tga" ) is { } image )
+			return _textures[name] = image;
+
 		if ( Server.FindMountPath( $"{name}.tga", ".vtex" ) is { } path )
 			return _textures[name] = Texture.Load( $"{path}.vtex" );
 

@@ -297,11 +297,9 @@ public class Barney : TalkMonster
 		Sound.EmitDyn( this, SoundChannel.Voice, $"barney/ba_die{Server.RandomLong( 0, 2 ) + 1}.wav", 1f, Server.AttenuationNormal, 0, GetVoicePitch() );
 	}
 
-	public override void TraceAttack( BaseEntity attacker, float damage, Vector3 direction, in Trace trace, int damageType )
+	public override void TraceAttack( BaseEntity attacker, float damage, Vector3 direction, Trace trace, int damageType )
 	{
-		var hit = trace;
-
-		switch ( hit.HitGroup )
+		switch ( trace.HitGroup )
 		{
 			case HitGroupChest:
 			case HitGroupStomach:
@@ -317,16 +315,16 @@ public class Barney : TalkMonster
 
 					if ( damage <= 0f )
 					{
-						Util.Ricochet( hit.EndPos, 1f );
+						Util.Ricochet( trace.EndPos, 1f );
 						damage = 0.01f;
 					}
 				}
 
-				hit.HitGroup = HitGroupHead;
+				trace.HitGroup = HitGroupHead;
 				break;
 		}
 
-		base.TraceAttack( attacker, damage, direction, hit, damageType );
+		base.TraceAttack( attacker, damage, direction, trace, damageType );
 	}
 
 	public override void Killed( BaseEntity attacker, int gib )

@@ -378,7 +378,7 @@ partial class Client
 
 		if ( ShowPause != 0f && _paused && !GameUiActive && !_gameUiActiveLastCommand )
 		{
-			_pausePic ??= Texture.Load( $"{Server.GetMountPath( "gfx/paused" )}.vtex" );
+			_pausePic ??= Addons.LoadPicture( "gfx.wad", "paused" ) ?? Texture.Load( $"{Server.GetMountPath( "gfx/paused" )}.vtex" );
 
 			_hudDraws.Add( new HudDraw( HudDrawMode.Holes, _pausePic, (ScreenWidth / 2) - (_pausePic.Width / 2), (ScreenHeight / 2) - (_pausePic.Height / 2), _pausePic.Width, _pausePic.Height, 0, 0, Color32.White, null ) );
 		}

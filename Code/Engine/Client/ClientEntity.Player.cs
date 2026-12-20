@@ -19,6 +19,7 @@ partial class ClientEntity
 
 	private readonly PositionHistory[] _positionHistory = new PositionHistory[HistoryMax];
 	private readonly BoneOutput _weaponBoneOutput = new();
+	private readonly GlowShell _weaponGlowShell = new();
 	private readonly TranslucentMaterials _weaponTranslucentMaterials = new();
 	private readonly Vector3[] _weaponAttachments = new Vector3[4];
 
@@ -423,8 +424,7 @@ partial class ClientEntity
 
 		if ( !client.StudioCheckBBox( header, ref CurState, Origin, WorldTransform ) )
 		{
-			if ( _weaponRenderer is not null )
-				_weaponRenderer.Enabled = false;
+			HideWeapon();
 
 			return false;
 		}
@@ -444,6 +444,9 @@ partial class ClientEntity
 		BoneOutput.SetBody( header, renderer, CurState.Body, CurState.Skin );
 
 		_boneOutput.Apply( client, header, renderer, WorldTransform, _attachments, RenderFx, CurState.AnimTime );
+
+		if ( RenderFx == RenderFx.GlowShell )
+			_glowShell.Draw( client, header, GameObject, renderer.Model, CurState, false );
 
 		client.SaveBones( header );
 
@@ -472,12 +475,19 @@ partial class ClientEntity
 		client.StudioEntityLight( Index, WorldPosition, _attachments, renderer.Attributes );
 	}
 
+	private void HideWeapon()
+	{
+		if ( _weaponRenderer is not null )
+			_weaponRenderer.Enabled = false;
+
+		_weaponGlowShell.Hide();
+	}
+
 	private void StudioDrawWeapon( Client client, StudioModel weapon, in StudioLight light, double time )
 	{
 		if ( weapon is null )
 		{
-			if ( _weaponRenderer is not null )
-				_weaponRenderer.Enabled = false;
+			HideWeapon();
 
 			return;
 		}
@@ -524,5 +534,10 @@ partial class ClientEntity
 		StudioSetupLighting( client, _weaponRenderer, light );
 
 		_weaponBoneOutput.Apply( client, weapon.File, _weaponRenderer, WorldTransform, _weaponAttachments, RenderFx, CurState.AnimTime, true );
+
+		if ( RenderFx == RenderFx.GlowShell )
+			_weaponGlowShell.Draw( client, weapon.File, _weaponRenderer.GameObject, _weaponRenderer.Model, CurState, true );
+		else
+			_weaponGlowShell.Hide();
 	}
 }

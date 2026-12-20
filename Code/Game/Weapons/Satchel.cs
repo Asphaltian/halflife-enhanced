@@ -195,11 +195,11 @@ public class Satchel : BasePlayerWeapon
 			Util.PrecacheOther( "monster_satchel" );
 	}
 
-	public override bool GetItemInfo( out ItemInfo info )
+	public override ItemInfo? GetItemInfo()
 	{
 		Id = WeaponId;
 
-		info = new ItemInfo
+		return new ItemInfo
 		{
 			Name = ClassName,
 			Ammo1 = "Satchel Charge",
@@ -213,8 +213,6 @@ public class Satchel : BasePlayerWeapon
 			Id = WeaponId,
 			Weight = WeaponWeight
 		};
-
-		return true;
 	}
 
 	public override bool IsUseable() => Player.AmmoSlot( PrimaryAmmoIndex ) > 0 || ChargeReady != 0;

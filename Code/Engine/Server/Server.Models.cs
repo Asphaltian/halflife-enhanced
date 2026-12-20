@@ -221,6 +221,9 @@ partial class Server
 
 	public static async Task<byte[]> LoadMapFile( string fileName )
 	{
+		if ( Addons.ReadFile( fileName ) is { } addonData )
+			return addonData;
+
 		if ( UsingFacepunchMount )
 			return (await Facepunch.FacepunchMap.LoadAsync( fileName ))?.Bsp;
 
@@ -229,6 +232,9 @@ partial class Server
 
 	public static byte[] LoadMountFile( string fileName )
 	{
+		if ( Addons.ReadFile( fileName ) is { } addonData )
+			return addonData;
+
 		if ( UsingFacepunchMount && Facepunch.FacepunchMap.Find( fileName ) is { } map )
 			return map.Bsp;
 

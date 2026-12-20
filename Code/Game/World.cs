@@ -125,6 +125,8 @@ public class World : BaseEntity
 
 		Decals.Init( Server );
 
+		Plugin.Load( Server );
+
 		var graph = HalfLifeDll.WorldGraph;
 
 		graph.InitGraph();

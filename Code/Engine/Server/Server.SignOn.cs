@@ -194,7 +194,7 @@ partial class Server
 		message.WriteByte( 0 );
 
 		message.WriteByte( SendExtraInfoMessage );
-		message.WriteString( FallbackDirectory );
+		message.WriteString( Workshop.MountedDirectories );
 		message.WriteByte( Game.CheatsEnabled ? 1 : 0 );
 
 		WriteDeltaDescriptions( message );

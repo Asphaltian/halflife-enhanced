@@ -25,6 +25,8 @@ public static class FacepunchSurfaces
 	private static Dictionary<char, string> _names;
 	private static string _mount;
 
+	public static void Clear() => _names = null;
+
 	public static string TextureName( MeshCollision mesh, Vector3 start, Vector3 end )
 	{
 		if ( mesh is null )

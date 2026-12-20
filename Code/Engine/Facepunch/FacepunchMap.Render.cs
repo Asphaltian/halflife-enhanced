@@ -42,21 +42,19 @@ partial class FacepunchMap : IBrushModelHost
 		if ( ReadTexture( _textures.GetValueOrDefault( index ), texture ) is { } drawn )
 			return drawn;
 
-		return ReadWadTexture( texture.Name, texture, wadFiles )
-			?? (texture.Name.StartsWith( '-' ) && texture.Name.Length > 2 ? ReadWadTexture( $"-0{texture.Name[2..]}", texture, wadFiles ) : null);
+		return Addons.FindTexture( texture, wadFiles );
 	}
 
-	private static MipTex ReadWadTexture( string name, MipTex texture, IEnumerable<string> wadFiles )
-	{
-		foreach ( var wadFile in wadFiles )
-		{
-			foreach ( var directory in TextureDirectories )
-			{
-				var path = $"mount://{Server.FacepunchMountIdent}/{directory}/{TexturesDirectory}/{System.IO.Path.GetFileNameWithoutExtension( wadFile )}/{name}.vtex";
+	public static string FirstFrame( string name ) => Server.UsingFacepunchMount && name.StartsWith( '-' ) && name.Length > 2 ? $"-0{name[2..]}" : null;
 
-				if ( Sandbox.Mounting.MountUtility.FindLoader( path ) is not null && ReadTexture( Texture.Load( path ), texture ) is { } found )
-					return found;
-			}
+	internal static MipTex ReadWadTexture( string name, MipTex texture, string wadFile )
+	{
+		foreach ( var directory in TextureDirectories )
+		{
+			var path = $"mount://{Server.FacepunchMountIdent}/{directory}/{TexturesDirectory}/{System.IO.Path.GetFileNameWithoutExtension( wadFile )}/{name}.vtex";
+
+			if ( Sandbox.Mounting.MountUtility.FindLoader( path ) is not null && ReadTexture( Texture.Load( path ), texture ) is { } found )
+				return found;
 		}
 
 		return null;

@@ -171,7 +171,7 @@ public class AGrunt : SquadMonster
 
 	public override int SoundMask() => WorldSound.World | WorldSound.Combat | WorldSound.Player | WorldSound.Danger;
 
-	public override void TraceAttack( BaseEntity attacker, float damage, Vector3 direction, in Trace trace, int damageType )
+	public override void TraceAttack( BaseEntity attacker, float damage, Vector3 direction, Trace trace, int damageType )
 	{
 		ForceBone = trace.HitBone;
 

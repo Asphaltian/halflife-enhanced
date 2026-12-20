@@ -210,6 +210,10 @@ public sealed class GameUi
 		_staticPanel.SetBackgroundRenderState( BackgroundState.Menu );
 	}
 
+	public void SetSecondaryProgressBar( float progress ) => CurrentLoadingDialog?.SetSecondaryProgress( progress );
+
+	public void SetSecondaryProgressBarText( string statusText ) => CurrentLoadingDialog?.SetSecondaryProgressText( statusText );
+
 	public bool SetProgressBarStatusText( string statusText )
 	{
 		if ( CurrentLoadingDialog is not { } dialog )

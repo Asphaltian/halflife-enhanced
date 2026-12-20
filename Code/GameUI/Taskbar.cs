@@ -48,6 +48,9 @@ public sealed class BackgroundMenuButton( Vgui vgui, Panel parent, string name )
 
 public sealed class Taskbar : EditablePanel
 {
+	public const string WorkshopCommand = "OpenWorkshopDialog";
+
+	private const string OptionsCommand = "OpenOptionsDialog";
 	private const int NarrowScreenWidth = 1024;
 	private const float NarrowInsetScale = 0.7f;
 	private const int TaskbarHeight = 44;
@@ -86,6 +89,7 @@ public sealed class Taskbar : EditablePanel
 		Add( _playerListDialog, "OpenPlayerListDialog" );
 		Add( _serverBrowserDialog, "OpenServerBrowser" );
 		Add( _createMultiplayerGameDialog, "OpenCreateMultiplayerGameDialog" );
+		Add( _workshopDialog, WorkshopCommand );
 
 		return commands;
 	}
@@ -97,6 +101,7 @@ public sealed class Taskbar : EditablePanel
 	private LoadGameDialog _loadGameDialog;
 	private SaveGameDialog _saveGameDialog;
 	private OptionsDialog _optionsDialog;
+	private WorkshopDialog _workshopDialog;
 	private ImagePanel _logo;
 	private ImagePanel _logoBlip;
 	private ImagePanel _logoBlip2;
@@ -157,8 +162,21 @@ public sealed class Taskbar : EditablePanel
 			if ( string.Equals( command, "Quit", StringComparison.OrdinalIgnoreCase ) )
 				continue;
 
+			if ( string.Equals( command, OptionsCommand, StringComparison.OrdinalIgnoreCase ) )
+				AddWorkshopMenuItem();
+
 			_gameMenu.AddMenuItem( key.GetString( "name", label ), label, command, this, key.GetString( "HelpText", null ), key );
 		}
+	}
+
+	private void AddWorkshopMenuItem()
+	{
+		var key = new KeyValues( "Workshop" );
+
+		key.SetInt( "notsingle", 1 );
+		key.SetInt( "notmulti", 1 );
+
+		_gameMenu.AddMenuItem( key.Name, "#GameUI_Workshop_MenuName", WorkshopCommand, this, "#GameUI_Workshop_Hint", key );
 	}
 
 	public void RunFrame() => InvalidateLayout();
@@ -519,6 +537,17 @@ public sealed class Taskbar : EditablePanel
 			}
 
 			_optionsDialog.Activate();
+		}
+		else if ( command.Equals( WorkshopCommand, StringComparison.OrdinalIgnoreCase ) )
+		{
+			if ( _workshopDialog is not { Deleted: false } )
+			{
+				_workshopDialog = new WorkshopDialog( Vgui, this );
+
+				BasePanel.PositionDialog( _workshopDialog );
+			}
+
+			_workshopDialog.Activate();
 		}
 		else if ( command.Equals( "OpenPlayerListDialog", StringComparison.OrdinalIgnoreCase ) )
 		{

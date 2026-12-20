@@ -253,7 +253,7 @@ public sealed class OptionsSubMultiplayer : PropertyPage
 		if ( modelName.Length == 0 )
 			return;
 
-		if ( Server.UsingFacepunchMount )
+		if ( Server.UsingFacepunchMount && !Addons.FileExists( $"models/player/{modelName}/{modelName}.bmp" ) )
 		{
 			_modelImage.SetTexture( PlayerModelImage.Find( modelName, _topColor < TopColorEnd ? _topColor : null, _bottomColor < BottomColorEnd ? _bottomColor : null ) );
 			return;
@@ -263,6 +263,8 @@ public sealed class OptionsSubMultiplayer : PropertyPage
 
 		_modelImage.SetTexture( "models/player/remapped" );
 	}
+
+	private static bool IsTargaLogo( string name ) => Addons.FileExists( $"logos/{name}.tga" ) || Server.FindMountPath( $"logos/{name}.tga", ".vtex" ) is not null;
 
 	private void OnTextChanged( Panel panel )
 	{
@@ -279,7 +281,7 @@ public sealed class OptionsSubMultiplayer : PropertyPage
 		string texture;
 		bool remapped;
 
-		if ( Server.FindMountPath( $"logos/{logoName}.tga", ".vtex" ) is not null )
+		if ( IsTargaLogo( logoName ) )
 		{
 			texture = $"logos/{logoName}";
 			remapped = false;
@@ -341,7 +343,7 @@ public sealed class OptionsSubMultiplayer : PropertyPage
 
 		Client.ClientCmd( $"cl_logofile {_logoName}\n" );
 
-		if ( Server.FindMountPath( $"logos/{_logoName}.tga", ".vtex" ) is not null )
+		if ( IsTargaLogo( _logoName ) )
 			return;
 
 		var (red, green, blue) = ColorForName( command[LogoColorCommand.Length..] );

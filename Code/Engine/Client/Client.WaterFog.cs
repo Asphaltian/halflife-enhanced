@@ -40,19 +40,36 @@ partial class Client
 			{
 				wadFiles ??= WadFiles();
 
-				foreach ( var wadFile in wadFiles )
-				{
-					if ( Server.LoadMountFile( $"{wadFile}/{name.ToLowerInvariant()}" ) is not { } lump )
-						continue;
-
-					palette = Bsp.File.MipTexPalette( lump );
-					break;
-				}
+				_waterPalettes[i] = WadWaterPalette( wadFiles, name );
+				continue;
 			}
 
-			if ( palette is { Length: >= 13 } )
-				_waterPalettes[i] = (palette[9], palette[10], palette[11], palette[12]);
+			_waterPalettes[i] = WaterPalette( palette );
 		}
+	}
+
+	private static (byte R, byte G, byte B, byte Density) WaterPalette( byte[] palette )
+	{
+		return palette is { Length: >= 13 } ? (palette[9], palette[10], palette[11], palette[12]) : default;
+	}
+
+	private static (byte R, byte G, byte B, byte Density) WadWaterPalette( string[] wadFiles, string name )
+	{
+		foreach ( var wadFile in wadFiles )
+		{
+			if ( Server.LoadMountFile( $"{wadFile}/{name.ToLowerInvariant()}" ) is { } lump )
+				return WaterPalette( Bsp.File.MipTexPalette( lump ) );
+
+			foreach ( var line in Server.ReadMetadata( wadFile )?.Split( '\n', StringSplitOptions.RemoveEmptyEntries ) ?? [] )
+			{
+				var fields = line.Split( '\t' );
+
+				if ( fields[0] == "water" && fields[1].Equals( name, StringComparison.OrdinalIgnoreCase ) )
+					return (byte.Parse( fields[2] ), byte.Parse( fields[3] ), byte.Parse( fields[4] ), byte.Parse( fields[5] ));
+			}
+		}
+
+		return default;
 	}
 
 	private string[] WadFiles()

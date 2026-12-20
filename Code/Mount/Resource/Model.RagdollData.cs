@@ -1,6 +1,6 @@
 namespace GoldSrcMount;
 
-partial class ModelLoader
+partial class StudioModel
 {
 	private readonly record struct RagdollSolid( string Bone, string Surface, float AngularDamping, Vector2 X, Vector2 Y, Vector2 Z, Rotation? Rest, RagdollAxes? Axes );
 

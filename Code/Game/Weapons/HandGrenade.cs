@@ -47,11 +47,11 @@ public class HandGrenade : BasePlayerWeapon
 		PrecacheModel( "models/p_grenade.mdl" );
 	}
 
-	public override bool GetItemInfo( out ItemInfo info )
+	public override ItemInfo? GetItemInfo()
 	{
 		Id = WeaponId;
 
-		info = new ItemInfo
+		return new ItemInfo
 		{
 			Name = ClassName,
 			Ammo1 = "Hand Grenade",
@@ -65,8 +65,6 @@ public class HandGrenade : BasePlayerWeapon
 			Weight = WeaponWeight,
 			Flags = ItemFlags.LimitInWorld | ItemFlags.Exhaustible
 		};
-
-		return true;
 	}
 
 	public override bool Deploy()

@@ -684,7 +684,7 @@ public class Apache : BaseMonster
 		return EntityTakeDamage( inflictor, attacker, damage, damageType );
 	}
 
-	public override void TraceAttack( BaseEntity attacker, float damage, Vector3 direction, in Trace trace, int damageType )
+	public override void TraceAttack( BaseEntity attacker, float damage, Vector3 direction, Trace trace, int damageType )
 	{
 		if ( trace.HitGroup == 6 && (damageType & (DamageEnergyBeam | DamageBullet | DamageClub)) != 0 )
 			return;

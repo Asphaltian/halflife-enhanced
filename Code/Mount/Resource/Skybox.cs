@@ -45,7 +45,7 @@ static class SkyModel
 	private const float BoundsSize = 1048576f;
 	private const byte DitherLimit = 0xfc;
 
-	private static readonly string[] Sides = [FirstSide, "bk", "lf", "ft", "up", "dn"];
+	public static readonly string[] Sides = [FirstSide, "bk", "lf", "ft", "up", "dn"];
 	private static readonly int[] TexOrder = [0, 2, 1, 3, 4, 5];
 
 	private static readonly int[][] StToVec =

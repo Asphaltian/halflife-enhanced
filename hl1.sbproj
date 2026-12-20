@@ -56,6 +56,16 @@
       "Shooter",
       "Survival"
     ],
-    "WorkshopId": 3858573208
+    "WorkshopId": 3858573208,
+    "AddonTypes": [
+      "Campaign",
+      "Map",
+      "Weapon",
+      "Monster",
+      "Game Mode",
+      "Model",
+      "Sound",
+      "Utility"
+    ]
   }
 }

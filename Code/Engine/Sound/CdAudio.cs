@@ -326,7 +326,7 @@ public static class CdAudio
 		Stop();
 		_fadeOutTime = 0.0;
 
-		_streamFile = SoundFile.Load( $"{Server.GetMountPath( _tracks[track] )}.vsnd" );
+		_streamFile = Addons.Find( _tracks[track], out var path ) is { } addon ? addon.LoadSound( path ) : SoundFile.Load( $"{Server.GetMountPath( _tracks[track] )}.vsnd" );
 
 		if ( _streamFile is null )
 			return false;

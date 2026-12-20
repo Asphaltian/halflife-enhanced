@@ -11,7 +11,6 @@ public class TextEntry : Panel
 	private const int EllipsisDots = 3;
 	private const int CursorBlinkRate = 400;
 	private const int ScrollBarSize = 18;
-	private const int ProportionalBaseWide = 640;
 	private const int BackspaceScroll = 6;
 	private const int MouseWheelLines = 3;
 	private const string WarningSound = "Resource\\warning.wav";
@@ -76,7 +75,7 @@ public class TextEntry : Panel
 
 		_lineBreaks.Add( BufferSize );
 
-		_scrollBarSize = IsProportional ? (int)((float)vgui.Surface.ScreenWide / ProportionalBaseWide * ScrollBarSize) : ScrollBarSize;
+		_scrollBarSize = IsProportional ? (int)((float)vgui.Surface.ScreenWide / vgui.Scheme.GetProportionalBaseWide( ProportionalMode ) * ScrollBarSize) : ScrollBarSize;
 	}
 
 	public string Text => new( _textStream.ToArray() );

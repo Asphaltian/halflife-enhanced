@@ -44,9 +44,11 @@ public static class ModInfo
 
 	public static string GetString( string key )
 	{
-		if ( Server.LoadMountText( "liblist.gam" ) is not { } text )
-			return "";
+		return Server.LoadMountText( "liblist.gam" ) is { } text ? Find( text, key ) ?? "" : "";
+	}
 
+	public static string Find( string text, string key )
+	{
 		var position = 0;
 
 		while ( Common.Parse( text, ref position ) is { } name && Common.Parse( text, ref position ) is { } value )
@@ -55,6 +57,6 @@ public static class ModInfo
 				return value;
 		}
 
-		return "";
+		return null;
 	}
 }

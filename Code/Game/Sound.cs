@@ -23,10 +23,11 @@ public static class Sentences
 	private static List<string> _allNames = [];
 
 	private static bool _initialized;
+	private static int _revision;
 
 	public static void Init()
 	{
-		if ( _initialized )
+		if ( _initialized && _revision == Addons.Revision )
 			return;
 
 		_allNames.Clear();
@@ -106,6 +107,7 @@ public static class Sentences
 		}
 
 		_initialized = true;
+		_revision = Addons.Revision;
 
 		foreach ( var group in _groups )
 			InitLru( group.Lru, group.Count );
@@ -379,10 +381,11 @@ public static class TextureType
 	private static List<(string Name, char Type)> _textures = [];
 
 	private static bool _initialized;
+	private static int _revision;
 
 	public static void Init()
 	{
-		if ( _initialized )
+		if ( _initialized && _revision == Addons.Revision )
 			return;
 
 		_textures.Clear();
@@ -427,6 +430,7 @@ public static class TextureType
 		}
 
 		_initialized = true;
+		_revision = Addons.Revision;
 	}
 
 	public static char Find( string name )

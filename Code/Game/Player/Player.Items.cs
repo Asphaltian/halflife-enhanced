@@ -129,7 +129,7 @@ partial class Player
 
 		ImpulseCommands();
 
-		ActiveItem?.ItemPostFrame();
+		ActiveItem?.PostFrame();
 	}
 
 	public bool AddPlayerItem( BasePlayerItem item )

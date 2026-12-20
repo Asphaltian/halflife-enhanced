@@ -1,6 +1,6 @@
 namespace GoldSrc.Studio;
 
-public sealed class BoneOutput
+public sealed class BoneOutput( bool alwaysChrome = false )
 {
 	private const int FxRows = 3;
 
@@ -200,7 +200,7 @@ public sealed class BoneOutput
 		for ( var i = 0; i < header.Attachments.Length && i < attachments.Length; i++ )
 			attachments[i] = world.PointToWorld( transforms[header.Attachments[i].Bone].PointToWorld( header.Attachments[i].Org ) );
 
-		if ( !header.HasChrome )
+		if ( !header.HasChrome && !alwaysChrome )
 			return;
 
 		_origins ??= new Vector4[BoneSetup.MaxStudioBones];

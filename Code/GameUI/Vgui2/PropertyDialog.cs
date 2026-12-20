@@ -45,6 +45,15 @@ public class PropertyDialog : Frame
 
 	public void SetOKButtonText( string text ) => _okButton.SetText( text );
 
+	public void SetCancelButtonText( string text ) => _cancelButton.SetText( text );
+
+	public void SetOKButtonVisible( bool state )
+	{
+		_okButton.SetVisible( state );
+
+		InvalidateLayout();
+	}
+
 	public void SetApplyButtonVisible( bool state )
 	{
 		_applyButton.SetVisible( state );

@@ -64,11 +64,11 @@ public class Glock : BasePlayerWeapon
 		_fireGlock2 = PrecacheEvent( 1, "events/glock2.sc" );
 	}
 
-	public override bool GetItemInfo( out ItemInfo info )
+	public override ItemInfo? GetItemInfo()
 	{
 		Id = WeaponId;
 
-		info = new ItemInfo
+		return new ItemInfo
 		{
 			Name = ClassName,
 			Ammo1 = "9mm",
@@ -82,8 +82,6 @@ public class Glock : BasePlayerWeapon
 			Id = WeaponId,
 			Weight = WeaponWeight
 		};
-
-		return true;
 	}
 
 	public override bool Deploy()

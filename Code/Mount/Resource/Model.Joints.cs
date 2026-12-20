@@ -2,7 +2,7 @@ using System;
 
 namespace GoldSrcMount;
 
-partial class ModelLoader
+partial class StudioModel
 {
 	private const float FullTurn = 360f;
 	private const float MaxSwingLimit = 90f;

@@ -11,7 +11,6 @@ public sealed partial class Server : GameObjectSystem<Server>, IHotloadManaged
 	public const string FacepunchMountIdent = "hl1";
 	public const string GameDirectory = "valve";
 	public const string PlatformDirectory = "platform";
-	public const string FallbackDirectory = "";
 	public const int MaxClientsLimit = 32;
 
 	private const int BspHeaderSize = 124;
@@ -356,9 +355,15 @@ public sealed partial class Server : GameObjectSystem<Server>, IHotloadManaged
 		MountPaths.Clear();
 	}
 
-	public static bool IsMapValid( string mapName ) => UsingFacepunchMount
-		? Facepunch.FacepunchMap.FindScene( $"maps/{mapName}.bsp" ) is not null
-		: MountUtility.FindLoader( GetMountPath( $"maps/{mapName}.bsp" ) ) is not null;
+	public static bool IsMapValid( string mapName )
+	{
+		var fileName = $"maps/{mapName}.bsp";
+
+		if ( Addons.FileExists( fileName ) )
+			return true;
+
+		return UsingFacepunchMount ? Facepunch.FacepunchMap.FindScene( fileName ) is not null : MountUtility.FindLoader( GetMountPath( fileName ) ) is not null;
+	}
 
 	public static void SetGameDirectory()
 	{
@@ -377,6 +382,8 @@ public sealed partial class Server : GameObjectSystem<Server>, IHotloadManaged
 		paths.Add( $"{GameDirectory}_downloads" );
 
 		_searchPaths = [.. paths];
+
+		Addons.LoadDownloads();
 
 		MountPaths.Clear();
 	}

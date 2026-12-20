@@ -46,14 +46,7 @@ partial class Client
 		var multiplayer = inGame && MaxClients > 1;
 
 		if ( _gameUi is null || _gameUi.ScreenWide != width || _gameUi.ScreenTall != height )
-		{
-			var previous = _gameUi;
-
-			ServerBrowserDialog.Instance = null;
-
-			_gameUi = new GameUi( width, height );
-			_gameUi.Start( previous, _gameUiActivated, inGame, multiplayer );
-		}
+			StartGameUi( inGame, multiplayer );
 
 		_hudCanvas ??= HudCanvas.Create( this );
 
@@ -63,6 +56,16 @@ partial class Client
 			_hudDraws.Clear();
 
 		_hudDraws.AddRange( _gameUi.Draws );
+	}
+
+	private void StartGameUi( bool inGame, bool multiplayer )
+	{
+		var previous = _gameUi;
+
+		ServerBrowserDialog.Instance = null;
+
+		_gameUi = new GameUi( (int)Screen.SafeArea.Width, (int)Screen.SafeArea.Height );
+		_gameUi.Start( previous, _gameUiActivated, inGame, multiplayer );
 	}
 
 	private void GameUiEscape( bool inLevel )
@@ -110,6 +113,13 @@ partial class Client
 
 		ClientCmd( "inputset_menu" );
 		ClientCmd( "setpause" );
+	}
+
+	[ConCmd( "workshop_open_manager" )]
+	private static void OpenWorkshop()
+	{
+		Current?.ActivateGameUi();
+		Current?._gameUi?.Taskbar.OnCommand( Taskbar.WorkshopCommand );
 	}
 
 	public void HideGameUi()

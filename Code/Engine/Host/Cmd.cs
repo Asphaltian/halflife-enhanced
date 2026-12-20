@@ -282,10 +282,9 @@ public static class Cmd
 			return;
 		}
 
-		foreach ( var name in GameOwnedCvars )
+		if ( Contains( GameOwnedCvars, Argv( 0 ) ) || Cvar.IsRegistered( Argv( 0 ) ) )
 		{
-			if ( !Argv( 0 ).Equals( name, StringComparison.OrdinalIgnoreCase ) )
-				continue;
+			var name = Argv( 0 );
 
 			if ( Argc == 1 )
 				Con.Printf( $"\"{name}\" is \"{Cvar.GetString( name )}\"\n" );

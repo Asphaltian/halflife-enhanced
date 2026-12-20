@@ -90,6 +90,8 @@ public sealed partial class Client : GameObjectSystem<Client>, ISceneStartup, IS
 
 		_owner = this;
 
+		Workshop.Init();
+
 		if ( Application.IsDedicatedServer )
 			_state = ClientState.Dedicated;
 		else
@@ -137,6 +139,7 @@ public sealed partial class Client : GameObjectSystem<Client>, ISceneStartup, IS
 		ReleaseRenderModels();
 		ModelCache.Clear();
 		TranslucentMaterials.Clear();
+		Studio.GlowShell.Clear();
 		PlayerSkins.Clear();
 		_vguiApp?.Release();
 
@@ -214,6 +217,8 @@ public sealed partial class Client : GameObjectSystem<Client>, ISceneStartup, IS
 			_pmove.PlaySound = ClientPlayerMoveSound;
 			_pmove.TraceTexture = TraceTexture;
 			_clientDll.PlayerMoveInit( _pmove );
+
+			StartGameUi( false, false );
 		}
 
 		if ( Host.Loading )
@@ -623,7 +628,12 @@ public sealed partial class Client : GameObjectSystem<Client>, ISceneStartup, IS
 			return;
 
 		if ( _checkCrcs )
+		{
+			if ( !ServerContentLoaded() || Host.Loading )
+				return;
+
 			ServerInfoLoaded();
+		}
 
 		if ( _demoPlayback )
 			ReadDemoPackets();
@@ -647,7 +657,15 @@ public sealed partial class Client : GameObjectSystem<Client>, ISceneStartup, IS
 			}
 
 			if ( _netchan.CopyFileFragments() )
+			{
+				if ( _netchan.DownloadFileName.Length > 0 )
+				{
+					_gameUi?.SetSecondaryProgressBarText( $"File '{_netchan.DownloadFileName}'" );
+					_gameUi?.SetSecondaryProgressBar( 100f );
+				}
+
 				ProcessFile( true, _netchan.IncomingFileName );
+			}
 		}
 
 		SetSolidEntities();
@@ -658,6 +676,15 @@ public sealed partial class Client : GameObjectSystem<Client>, ISceneStartup, IS
 			Disconnect();
 
 			return;
+		}
+
+		_netchan.UpdateProgress();
+
+		if ( _netchan.DownloadProgress > 0f && _netchan.DownloadFileName.Length > 0 )
+		{
+			_gameUi?.SetSecondaryProgressBar( _netchan.DownloadProgress / 100f );
+			_gameUi?.SetSecondaryProgressBarText( $"Downloading file '{_netchan.DownloadFileName}'" );
+			_gameUi?.SetProgressBarStatusText( "#GameUI_VerifyingAndDownloading" );
 		}
 
 		NetCheckTimeouts();

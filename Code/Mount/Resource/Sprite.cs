@@ -4,7 +4,7 @@ using Sandbox.Mounting;
 
 namespace GoldSrcMount;
 
-class Sprite( HalfLifeMount host, string filePath )
+class Sprite( IFileHost host, string filePath )
 {
 	public const int Ident = 0x50534449;
 	public const int Version = 2;
@@ -28,6 +28,15 @@ class Sprite( HalfLifeMount host, string filePath )
 		_frames ??= LoadFrames();
 
 		return index < _frames.Length ? _frames[index] : null;
+	}
+
+	public Material CreateMaterial( int index, string path )
+	{
+		var material = Material.Create( path, "goldsrc_sprite", false );
+		material?.SetFeature( "F_TRANSLUCENT", 1 );
+		material?.Set( "Color", GetFrame( index ) );
+
+		return material;
 	}
 
 	private Texture[] LoadFrames()
@@ -111,12 +120,5 @@ class SpriteTextureLoader( Sprite sprite, int frame ) : ResourceLoader<HalfLifeM
 
 class SpriteMaterialLoader( Sprite sprite, int frame ) : ResourceLoader<HalfLifeMount>
 {
-	protected override object Load()
-	{
-		var material = Material.Create( Path, "goldsrc_sprite", false );
-		material?.SetFeature( "F_TRANSLUCENT", 1 );
-		material?.Set( "Color", sprite.GetFrame( frame ) );
-
-		return material;
-	}
+	protected override object Load() => sprite.CreateMaterial( frame, Path );
 }

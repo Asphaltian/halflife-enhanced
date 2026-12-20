@@ -1,0 +1,71 @@
+"Resource/WorkshopItemPanel_Grid.res"
+{
+	"WorkshopImagePanel"
+	{
+		"ControlName"		"ImagePanel"
+		"fieldName"		"WorkshopImagePanel"
+		"xpos"		"0"
+		"ypos"		"0"
+		"wide"		"140"
+		"tall"		"140"
+		"autoResize"		"0"
+		"pinCorner"		"0"
+		"visible"		"1"
+		"enabled"		"1"
+		"tabPosition"		"0"
+		"fillcolor"		"0 0 0 240"
+	}
+
+	"WorkshopTitleBacking"
+	{
+		"ControlName"		"ImagePanel"
+		"fieldName"		"WorkshopTitleBacking"
+		"xpos"		"0"
+		"ypos"		"118"
+		"wide"		"140"
+		"tall"		"24"
+		"autoResize"		"0"
+		"pinCorner"		"0"
+		"visible"		"0"
+		"enabled"		"1"
+		"tabPosition"		"0"
+		"fillcolor"		"0 0 0 240"
+	}
+
+	"WorkshopItemTitle"
+	{
+		"ControlName"		"Label"
+		"fieldName"		"WorkshopItemTitle"
+		"xpos"		"0"
+		"ypos"		"120"
+		"wide"		"140"
+		"tall"		"16"
+		"autoResize"		"0"
+		"pinCorner"		"0"
+		"visible"		"0"
+		"enabled"		"1"
+		"tabPosition"		"0"
+		"textAlignment"		"center"
+		"font"		"Default"
+		"paintbackground"		"0"
+	}
+
+	"WorkshopItemLoading"
+	{
+		"ControlName"		"Label"
+		"fieldName"		"WorkshopItemLoading"
+		"xpos"		"0"
+		"ypos"		"120"
+		"wide"		"140"
+		"tall"		"16"
+		"autoResize"		"0"
+		"pinCorner"		"0"
+		"visible"		"0"
+		"enabled"		"1"
+		"tabPosition"		"0"
+		"labelText"		"#GameUI_Workshop_Downloading"
+		"textAlignment"		"center"
+		"font"		"Default"
+		"paintbackground"		"0"
+	}
+}

@@ -13,6 +13,30 @@ public static class Cvar
 	private const string PasswordName = "password";
 	private const string ShowFpsName = "cl_showfps";
 
+	private static Dictionary<string, string> _registered = new( StringComparer.OrdinalIgnoreCase );
+
+	public static bool IsRegistered( string name ) => _registered.ContainsKey( name );
+
+	public static void Register( string name, string value )
+	{
+		if ( IsRegistered( name ) )
+			return;
+
+		if ( Exists( name ) )
+		{
+			Con.Printf( $"Can't register variable {name}, already defined\n" );
+			return;
+		}
+
+		if ( Cmd.CommandNames().Contains( name, StringComparer.OrdinalIgnoreCase ) )
+		{
+			Con.Printf( $"Cvar_RegisterVariable: {name} is a command\n" );
+			return;
+		}
+
+		_registered[name] = value;
+	}
+
 	public static float GetFloat( string name ) => Common.Atof( GetString( name ) );
 
 	public static void ReadArchive()
@@ -31,6 +55,7 @@ public static class Cvar
 			|| name.Equals( ServerPasswordName, StringComparison.OrdinalIgnoreCase )
 			|| name.Equals( PasswordName, StringComparison.OrdinalIgnoreCase )
 			|| name.Equals( ShowFpsName, StringComparison.OrdinalIgnoreCase )
+			|| IsRegistered( name )
 			|| ConsoleSystem.GetValue( name ) is not null;
 	}
 
@@ -56,6 +81,9 @@ public static class Cvar
 
 		if ( name.Equals( ShowFpsName, StringComparison.OrdinalIgnoreCase ) )
 			return FormatValue( Client.ShowFps );
+
+		if ( _registered.TryGetValue( name, out var value ) )
+			return value;
 
 		return ConsoleSystem.GetValue( name, "" );
 	}
@@ -107,6 +135,12 @@ public static class Cvar
 			Client.ShowFps = Common.Atof( value );
 
 			Game.Cookies.Set( ShowFpsName, Client.ShowFps );
+			return;
+		}
+
+		if ( IsRegistered( name ) )
+		{
+			_registered[name] = value;
 			return;
 		}
 

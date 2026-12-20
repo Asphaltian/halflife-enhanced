@@ -218,6 +218,14 @@ partial class Server
 				if ( BeginCustomizationDownload( client, name ) )
 					return;
 			}
+			else if ( !client.FullyConnected && SvSendResources != 0f && (SvDownloadUrl.Length is 0 or >= MaxDownloadUrlLength || SvAllowDlFile != 0f) )
+			{
+				if ( client.Netchan.CreateFileFragments( name ) )
+				{
+					client.Netchan.FragSend();
+					return;
+				}
+			}
 		}
 
 		client.Message.WriteByte( FileTransferFailedMessage );

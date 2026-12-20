@@ -520,11 +520,9 @@ public class HGrunt : SquadMonster
 		return _throwGrenade;
 	}
 
-	public override void TraceAttack( BaseEntity attacker, float damage, Vector3 direction, in Trace trace, int damageType )
+	public override void TraceAttack( BaseEntity attacker, float damage, Vector3 direction, Trace trace, int damageType )
 	{
-		var hit = trace;
-
-		if ( hit.HitGroup == 11 )
+		if ( trace.HitGroup == 11 )
 		{
 			if ( GetBodygroup( 1 ) == HeadGrunt && (damageType & (DamageBullet | DamageSlash | DamageBlast | DamageClub)) != 0 )
 			{
@@ -532,15 +530,15 @@ public class HGrunt : SquadMonster
 
 				if ( damage <= 0f )
 				{
-					Util.Ricochet( hit.EndPos, 1f );
+					Util.Ricochet( trace.EndPos, 1f );
 					damage = 0.01f;
 				}
 			}
 
-			hit.HitGroup = HitGroupHead;
+			trace.HitGroup = HitGroupHead;
 		}
 
-		base.TraceAttack( attacker, damage, direction, hit, damageType );
+		base.TraceAttack( attacker, damage, direction, trace, damageType );
 	}
 
 	public override bool TakeDamage( BaseEntity inflictor, BaseEntity attacker, float damage, int damageType )

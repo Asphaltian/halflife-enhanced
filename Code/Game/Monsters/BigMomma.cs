@@ -405,7 +405,7 @@ public class BigMomma : BaseMonster
 		}
 	}
 
-	public override void TraceAttack( BaseEntity attacker, float damage, Vector3 direction, in Trace trace, int damageType )
+	public override void TraceAttack( BaseEntity attacker, float damage, Vector3 direction, Trace trace, int damageType )
 	{
 		if ( trace.HitGroup != 1 )
 		{

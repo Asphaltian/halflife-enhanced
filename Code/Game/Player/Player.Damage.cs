@@ -64,7 +64,7 @@ partial class Player
 		Sound.EmitGroupSuit( this, "HEV_DEAD" );
 	}
 
-	public override void TraceAttack( BaseEntity attacker, float damage, Vector3 direction, in Trace trace, int damageType )
+	public override void TraceAttack( BaseEntity attacker, float damage, Vector3 direction, Trace trace, int damageType )
 	{
 		if ( DamageMode == DamageNo )
 			return;
@@ -292,6 +292,7 @@ partial class Player
 		RemoveRagdoll();
 
 		HalfLifeDll.GameRules.PlayerKilled( this, attacker, HalfLifeDll.LastInflictor );
+		Plugin.Run( x => x.PlayerKilled( this, attacker, HalfLifeDll.LastInflictor ) );
 
 		if ( Tank is { } tank )
 		{

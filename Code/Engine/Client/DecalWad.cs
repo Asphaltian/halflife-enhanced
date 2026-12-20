@@ -14,7 +14,6 @@ public static class DecalWad
 	private static (string Name, int Width, int Height)[] _lumps;
 	private static int[] _lumpSizes;
 	private static string[] _lumpNames;
-	private static bool _facepunch;
 
 	public static (string Name, int Width, int Height)[] Textures
 	{
@@ -36,8 +35,18 @@ public static class DecalWad
 		}
 	}
 
+	public static void Clear()
+	{
+		_lumps = null;
+		_lumpSizes = null;
+		_lumpNames = null;
+	}
+
 	public static Texture LoadTexture( int index )
 	{
+		if ( Addons.Find( FileName, out var path ) is { } addon )
+			return addon.LoadDecal( path, index );
+
 		if ( !Server.UsingFacepunchMount )
 			return Texture.Load( Server.GetMountPath( $"decals/{index}.vtex" ) );
 
@@ -48,12 +57,10 @@ public static class DecalWad
 
 	private static void Load()
 	{
-		if ( _lumps is not null && _facepunch == Server.UsingFacepunchMount )
+		if ( _lumps is not null )
 			return;
 
-		_facepunch = Server.UsingFacepunchMount;
-
-		if ( _facepunch )
+		if ( Server.UsingFacepunchMount && !Addons.FileExists( FileName ) )
 		{
 			LoadMetadata();
 			return;

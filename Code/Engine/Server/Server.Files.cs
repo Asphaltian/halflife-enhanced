@@ -7,7 +7,7 @@ partial class Server
 {
 	public static bool FileExists( string fileName )
 	{
-		return FileSystem.Data.FileExists( fileName ) || MountFileExists( GetMountPath( fileName ) ) || FindOverlayPath( fileName ) is not null || FindMetadataPath( fileName ) is not null;
+		return FileSystem.Data.FileExists( fileName ) || Addons.FileExists( fileName ) || MountFileExists( GetMountPath( fileName ) ) || FindOverlayPath( fileName ) is not null || FindMetadataPath( fileName ) is not null;
 	}
 
 	public static byte[] ReadFile( string fileName )
@@ -28,6 +28,9 @@ partial class Server
 		if ( parts[0].Equals( GameDirectory, StringComparison.OrdinalIgnoreCase ) && FileSystem.Data.FileExists( parts[1] ) )
 			return FileSystem.Data.ReadAllBytes( parts[1] ).ToArray();
 
+		if ( parts[0].Equals( GameDirectory, StringComparison.OrdinalIgnoreCase ) && Addons.ReadFile( parts[1] ) is { } addonData )
+			return addonData;
+
 		var path = string.Join( '/', parts[1].Split( ['/', '\\'], StringSplitOptions.RemoveEmptyEntries ) );
 		var task = MountUtility.FindLoader( $"mount://{MountIdent}/{parts[0]}/{path}" )?.GetOrCreate();
 
@@ -38,6 +41,7 @@ partial class Server
 	}
 
 	public const string OverlayDirectory = "goldsrc";
+	private const string EnhancedDirectory = "enhanced";
 
 	private static Dictionary<string, string> _overlayPaths = new( StringComparer.OrdinalIgnoreCase );
 	private static string[] _overlaySearchPaths;
@@ -46,9 +50,6 @@ partial class Server
 
 	public static string FindOverlayPath( string fileName )
 	{
-		if ( !UsingFacepunchMount )
-			return null;
-
 		if ( _overlaySearchPaths != _searchPaths )
 		{
 			_overlaySearchPaths = _searchPaths;
@@ -63,7 +64,7 @@ partial class Server
 		if ( path.Any( char.IsControl ) )
 			return _overlayPaths[path] = null;
 
-		foreach ( var directory in _searchPaths.Append( PlatformDirectory ) )
+		foreach ( var directory in UsingFacepunchMount ? [.. _searchPaths, PlatformDirectory, EnhancedDirectory] : new[] { EnhancedDirectory } )
 		{
 			if ( FileSystem.Mounted.FileExists( $"{OverlayDirectory}/{directory}/{path}" ) )
 				return _overlayPaths[path] = $"{OverlayDirectory}/{directory}/{path}";
@@ -74,6 +75,9 @@ partial class Server
 
 	private static string MetadataName( string fileName )
 	{
+		if ( Addons.FileExists( fileName ) )
+			return null;
+
 		var extension = System.IO.Path.GetExtension( fileName ).ToLowerInvariant() switch
 		{
 			".mdl" => ".studio",
@@ -174,6 +178,9 @@ partial class Server
 		var ident = MountIdent;
 		var facepunch = ident == FacepunchMountIdent;
 		var resources = Sandbox.Mounting.Directory.Get( ident )?.Resources ?? [];
+
+		foreach ( var addon in Addons.Mounted )
+			found.AddRange( new SortedSet<string>( addon.FindFiles( directory ).Select( select ).Where( x => x is not null ), StringComparer.OrdinalIgnoreCase ) );
 
 		foreach ( var searchPath in _searchPaths )
 		{

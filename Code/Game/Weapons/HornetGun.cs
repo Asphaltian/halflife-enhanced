@@ -69,11 +69,11 @@ public class HornetGun : BasePlayerWeapon
 		return true;
 	}
 
-	public override bool GetItemInfo( out ItemInfo info )
+	public override ItemInfo? GetItemInfo()
 	{
 		Id = WeaponId;
 
-		info = new ItemInfo
+		return new ItemInfo
 		{
 			Name = ClassName,
 			Ammo1 = "Hornets",
@@ -87,8 +87,6 @@ public class HornetGun : BasePlayerWeapon
 			Flags = ItemFlags.NoAutoSwitchEmpty | ItemFlags.NoAutoReload,
 			Weight = WeaponWeight
 		};
-
-		return true;
 	}
 
 	public override bool Deploy()

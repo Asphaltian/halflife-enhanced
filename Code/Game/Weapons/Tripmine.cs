@@ -52,11 +52,11 @@ public class Tripmine : BasePlayerWeapon
 		_tripFire = PrecacheEvent( 1, "events/tripfire.sc" );
 	}
 
-	public override bool GetItemInfo( out ItemInfo info )
+	public override ItemInfo? GetItemInfo()
 	{
 		Id = WeaponId;
 
-		info = new ItemInfo
+		return new ItemInfo
 		{
 			Name = ClassName,
 			Ammo1 = "Trip Mine",
@@ -70,8 +70,6 @@ public class Tripmine : BasePlayerWeapon
 			Weight = WeaponWeight,
 			Flags = ItemFlags.LimitInWorld | ItemFlags.Exhaustible
 		};
-
-		return true;
 	}
 
 	public override void SetObjectCollisionBox()

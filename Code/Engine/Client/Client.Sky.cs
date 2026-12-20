@@ -55,6 +55,9 @@ partial class Client
 
 	private static SceneFile LoadSkyScene( string name )
 	{
+		if ( Addons.LoadSky( SkyDirectory, name ) is { } scene )
+			return scene;
+
 		if ( Server.FindMountPath( $"{SkyDirectory}/{name}", SceneExtension ) is { } path )
 			return SceneFile.Load( $"{path}{SceneExtension}" );
 

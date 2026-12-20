@@ -203,11 +203,11 @@ public class HalfLifeMultiplay : GameRules
 		return HalfLifeRules.NextBestWeapon( player, currentWeapon );
 	}
 
-	public override bool ClientConnected( Edict entity, string name, string address, ref string rejectReason )
+	public override string ClientConnected( Edict entity, string name, string address )
 	{
 		HalfLifeDll.VoiceGameMgr.ClientConnected( entity.Index );
 
-		return true;
+		return null;
 	}
 
 	public override void UpdateGameMode( Player player )

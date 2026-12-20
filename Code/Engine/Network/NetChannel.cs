@@ -40,6 +40,9 @@ public sealed class NetChannel
 	[ConVar( "sv_lan_rate" )]
 	private static float LanRate { get; set; } = 20000f;
 
+	[ConVar( "sv_filetransfermaxsize" )]
+	private static float FileTransferMaxSize { get; set; } = 10485760f;
+
 	public static int Dropped { get; set; }
 
 	public bool Loopback;
@@ -95,6 +98,9 @@ public sealed class NetChannel
 
 	public string IncomingFileName = "";
 	public byte[] TempBuffer;
+
+	public float DownloadProgress { get; private set; }
+	public string DownloadFileName { get; private set; } = "";
 
 	private readonly SizeBuf _send = new( "Netchan_Transmit", MaxPacketSize, false );
 	private readonly byte[] _reliableBuffer = new byte[MessageSize];
@@ -262,6 +268,59 @@ public sealed class NetChannel
 		}
 
 		CreateFragmentBuffers( message );
+	}
+
+	public bool CreateFileFragments( string fileName )
+	{
+		if ( Addons.ReadFile( fileName ) is not { } data )
+		{
+			Con.Printf( $"Warning:  Unable to open {fileName} for transfer\n" );
+			return false;
+		}
+
+		if ( data.Length > FileTransferMaxSize )
+		{
+			Con.Printf( $"Warning:  File {fileName} is too big to transfer from host {Address}\n" );
+			return false;
+		}
+
+		CreateFileFragmentsFromBuffer( fileName, data );
+
+		return true;
+	}
+
+	public void UpdateProgress()
+	{
+		DownloadProgress = -1f;
+		DownloadFileName = "";
+
+		if ( _incomingBufs[FileStream].Count == 0 )
+			return;
+
+		var best = 0f;
+
+		for ( var i = MaxStreams - 1; i >= 0; i-- )
+		{
+			if ( _incomingBufs[i] is { Count: > 0 } buffers )
+			{
+				if ( (buffers[0].BufferId & 0xFFFF) is not 0 and var count )
+					best = Math.Max( (float)(buffers.Count * 100.0 / count), best );
+
+				if ( i != FileStream )
+					continue;
+
+				_fileMessage.BeginReading( buffers[0].Data, buffers[0].Data.Length );
+
+				if ( _fileMessage.ReadString() is { Length: > 0 } name && name[0] != '!' )
+					DownloadFileName = name;
+			}
+			else if ( _fragBufs[i] is { } sending && sending.TryPeek( out var buffer ) && _fragBufCount[i] != 0 )
+			{
+				best = Math.Max( (float)(buffer.BufferId * 100.0 / _fragBufCount[i]), best );
+			}
+		}
+
+		DownloadProgress = best;
 	}
 
 	public void CreateFileFragmentsFromBuffer( string fileName, byte[] data )
@@ -747,7 +806,7 @@ public sealed class NetChannel
 		{
 			Con.DPrintf( $"COM_WriteFile: {fileName}\n" );
 
-			Server.WriteFile( fileName, data );
+			Addons.WriteDownload( fileName, data );
 		}
 
 		FlushIncoming( FileStream );

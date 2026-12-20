@@ -37,6 +37,7 @@ public sealed partial class ClientEntity : Component
 
 	private readonly Vector3[] _attachments = new Vector3[4];
 	private readonly BoneOutput _boneOutput = new();
+	private readonly GlowShell _glowShell = new();
 	private readonly SpriteNextView _spriteNextView = new();
 	private readonly TranslucentMaterials _translucentMaterials = new();
 
@@ -322,6 +323,8 @@ public sealed partial class ClientEntity : Component
 
 		_boneOutput.UpdateBounds( _renderer as SkinnedModelRenderer );
 		_weaponBoneOutput.UpdateBounds( _weaponRenderer );
+		_glowShell.UpdateBounds();
+		_weaponGlowShell.UpdateBounds();
 	}
 
 	internal void Draw()
@@ -385,8 +388,11 @@ public sealed partial class ClientEntity : Component
 		if ( Index != 0 )
 			client.SetDecalState( Index, enabled, RenderMode, blend / 255f, WorldTransform );
 
-		if ( _weaponRenderer is not null && (!enabled || !player) )
-			_weaponRenderer.Enabled = false;
+		if ( !enabled || !player )
+			HideWeapon();
+
+		if ( !enabled || studio is null || RenderFx != RenderFx.GlowShell )
+			_glowShell.Hide();
 
 		if ( !enabled )
 			return;
@@ -440,6 +446,9 @@ public sealed partial class ClientEntity : Component
 		else if ( studio is not null )
 			drawn = StudioDrawModel( studio, (SkinnedModelRenderer)_renderer );
 
+		if ( !drawn )
+			_glowShell.Hide();
+
 		var translucent = TranslucentMaterials.IsTranslucent( RenderMode );
 
 		_translucentMaterials.Apply( _renderer, RenderMode, Index > 0 ? studio : null, player ? client.PlayerColors( playerIndex ) : EntityColors( CurState ) );
@@ -482,6 +491,9 @@ public sealed partial class ClientEntity : Component
 		BoneOutput.SetBody( header, renderer, CurState.Body, CurState.Skin );
 
 		_boneOutput.Apply( client, header, renderer, WorldTransform, _attachments, RenderFx, CurState.AnimTime );
+
+		if ( RenderFx == RenderFx.GlowShell )
+			_glowShell.Draw( client, header, GameObject, renderer.Model, CurState, false );
 
 		var effects = PacketEffects;
 

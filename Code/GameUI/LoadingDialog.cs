@@ -4,9 +4,13 @@ namespace GoldSrc.GameUI;
 
 public sealed class LoadingDialog : Frame
 {
+	private const float SecondaryProgressStart = 0.99f;
+
 	private readonly ProgressBar _progress;
+	private readonly ProgressBar _secondaryProgress;
 	private readonly Label _infoLabel;
 	private readonly Button _cancelButton;
+	private readonly Label _timeRemainingLabel;
 
 	private int _rangeMin;
 	private int _rangeMax;
@@ -14,6 +18,10 @@ public sealed class LoadingDialog : Frame
 	private string _statusText = "";
 	private string _failureReason;
 	private string _extendedReason;
+	private bool _showingSecondaryProgress;
+	private float _secondaryFraction;
+	private float _lastSecondaryProgressTime;
+	private float _secondaryProgressStartTime;
 
 	public LoadingDialog( Vgui vgui, Panel parent ) : base( vgui, parent, "LoadingDialog" )
 	{
@@ -22,10 +30,10 @@ public sealed class LoadingDialog : Frame
 		SetTitle( "#GameUI_Loading" );
 
 		_progress = new ProgressBar( vgui, this, "Progress" );
-		var progress2 = new ProgressBar( vgui, this, "Progress2" );
+		_secondaryProgress = new ProgressBar( vgui, this, "Progress2" );
 		_infoLabel = new Label( vgui, this, "InfoLabel", "" );
 		_cancelButton = new Button( vgui, this, "CancelButton", "#GameUI_Cancel" );
-		_ = new Label( vgui, this, "TimeRemainingLabel", "" );
+		_timeRemainingLabel = new Label( vgui, this, "TimeRemainingLabel", "" );
 
 		_cancelButton.SetCommand( "Cancel" );
 
@@ -39,7 +47,7 @@ public sealed class LoadingDialog : Frame
 		SetSizeable( false );
 		SetMoveable( false );
 
-		progress2.SetVisible( false );
+		_secondaryProgress.SetVisible( false );
 
 		LoadControlSettings( "Resource/LoadingDialog.res" );
 	}
@@ -90,14 +98,65 @@ public sealed class LoadingDialog : Frame
 	{
 		_progressPoint = progressPoint;
 
-		_progress.SetProgress( (float)progressPoint / (float)(_rangeMax - _rangeMin) );
+		_progress.SetProgress( Fraction );
 	}
+
+	private float Fraction => (float)_progressPoint / (float)(_rangeMax - _rangeMin);
 
 	public void SetStatusText( string statusText )
 	{
 		_statusText = statusText;
 
 		_infoLabel.SetText( statusText );
+	}
+
+	public void SetSecondaryProgress( float progress )
+	{
+		if ( !_showingSecondaryProgress )
+		{
+			if ( progress > SecondaryProgressStart )
+				return;
+
+			LoadControlSettings( "Resource/LoadingDialogDualProgress.res" );
+
+			_showingSecondaryProgress = true;
+
+			_progress.SetProgress( Fraction );
+			_secondaryProgress.SetVisible( true );
+
+			_secondaryProgressStartTime = (float)Host.RealTime;
+		}
+
+		if ( progress > _secondaryFraction )
+		{
+			_secondaryProgress.SetProgress( progress );
+
+			_secondaryFraction = progress;
+			_lastSecondaryProgressTime = (float)Host.RealTime;
+		}
+		else if ( progress < _secondaryFraction )
+		{
+			_secondaryProgress.SetProgress( progress );
+
+			_secondaryFraction = progress;
+			_lastSecondaryProgressTime = (float)Host.RealTime;
+			_secondaryProgressStartTime = (float)Host.RealTime;
+		}
+	}
+
+	public void SetSecondaryProgressText( string statusText ) => (FindChildByName( "SecondaryProgressLabel" ) as Label)?.SetText( statusText );
+
+	public override void OnThink()
+	{
+		base.OnThink();
+
+		if ( !_showingSecondaryProgress )
+			return;
+
+		if ( _secondaryFraction >= 1f )
+			_timeRemainingLabel.SetText( "complete" );
+		else
+			_timeRemainingLabel.SetText( ProgressBar.TimeRemaining( Vgui, _secondaryProgressStartTime, _secondaryFraction, _lastSecondaryProgressTime, true ) ?? "" );
 	}
 
 	public void DisplayGenericError( string failureReason, string extendedReason )

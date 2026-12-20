@@ -322,11 +322,11 @@ public class Squeak : BasePlayerWeapon
 		_snarkFire = PrecacheEvent( 1, "events/snarkfire.sc" );
 	}
 
-	public override bool GetItemInfo( out ItemInfo info )
+	public override ItemInfo? GetItemInfo()
 	{
 		Id = WeaponId;
 
-		info = new ItemInfo
+		return new ItemInfo
 		{
 			Name = ClassName,
 			Ammo1 = "Snarks",
@@ -340,8 +340,6 @@ public class Squeak : BasePlayerWeapon
 			Weight = WeaponWeight,
 			Flags = ItemFlags.LimitInWorld | ItemFlags.Exhaustible
 		};
-
-		return true;
 	}
 
 	public override bool Deploy()

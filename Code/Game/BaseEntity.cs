@@ -304,7 +304,7 @@ public partial class BaseEntity : Edict
 			&& other.AbsMax.x >= AbsMin.x && other.AbsMax.y >= AbsMin.y && other.AbsMax.z >= AbsMin.z;
 	}
 
-	protected BaseEntity Create( string className, Vector3 origin, Vector3 angles, Edict owner )
+	public BaseEntity Create( string className, Vector3 origin, Vector3 angles, Edict owner )
 	{
 		if ( Server.CreateNamedEntity( className ) is not BaseEntity entity )
 		{
@@ -404,7 +404,13 @@ public partial class BaseEntity : Edict
 		AbsMin = Origin - 1f;
 		AbsMax = Origin + 1f;
 
-		Spawn();
+		try
+		{
+			Spawn();
+		}
+		catch ( Exception exception ) when ( Plugin.IsAddonError( this, exception ) )
+		{
+		}
 
 		if ( Server.GetEdict( Index ) != this )
 			return 0;
@@ -546,7 +552,13 @@ public partial class BaseEntity : Edict
 		if ( (EntityFlags & EntityFlags.Dormant) == EntityFlags.Dormant )
 			Util.Alert( AlertType.Error, $"Dormant entity {ClassName} is thinking!!\n" );
 
-		Think();
+		try
+		{
+			Think();
+		}
+		catch ( Exception exception ) when ( Plugin.IsAddonError( this, exception ) )
+		{
+		}
 	}
 
 	public sealed override void DispatchTouch( Edict other )
@@ -554,13 +566,27 @@ public partial class BaseEntity : Edict
 		if ( HalfLifeDll.TouchDisabled )
 			return;
 
-		if ( other is BaseEntity entity && ((EntityFlags | entity.EntityFlags) & EntityFlags.KillMe) != EntityFlags.KillMe )
+		if ( other is not BaseEntity entity || ((EntityFlags | entity.EntityFlags) & EntityFlags.KillMe) == EntityFlags.KillMe )
+			return;
+
+		try
+		{
 			Touch( entity );
+		}
+		catch ( Exception exception ) when ( Plugin.IsAddonError( this, exception ) )
+		{
+		}
 	}
 
 	public sealed override void DispatchBlocked( Edict other )
 	{
-		Blocked( other as BaseEntity );
+		try
+		{
+			Blocked( other as BaseEntity );
+		}
+		catch ( Exception exception ) when ( Plugin.IsAddonError( this, exception ) )
+		{
+		}
 	}
 
 	protected void SetMoveDir()

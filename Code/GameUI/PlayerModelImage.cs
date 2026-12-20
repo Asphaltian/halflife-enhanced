@@ -44,6 +44,8 @@ public static class PlayerModelImage
 
 	private static Dictionary<string, Image> _images = new( StringComparer.OrdinalIgnoreCase );
 
+	public static void Clear() => _images.Clear();
+
 	public static Sandbox.Texture Find( string modelName, int? topColor, int? bottomColor )
 	{
 		if ( !_images.TryGetValue( modelName, out var image ) )

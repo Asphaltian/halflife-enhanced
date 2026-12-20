@@ -82,11 +82,11 @@ public class Gauss : BasePlayerWeapon
 		return true;
 	}
 
-	public override bool GetItemInfo( out ItemInfo info )
+	public override ItemInfo? GetItemInfo()
 	{
 		Id = WeaponId;
 
-		info = new ItemInfo
+		return new ItemInfo
 		{
 			Name = ClassName,
 			Ammo1 = "uranium",
@@ -100,8 +100,6 @@ public class Gauss : BasePlayerWeapon
 			Flags = 0,
 			Weight = WeaponWeight
 		};
-
-		return true;
 	}
 
 	public override bool Deploy()

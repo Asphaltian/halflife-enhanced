@@ -110,11 +110,11 @@ public class Egon : BasePlayerWeapon
 		EndAttack();
 	}
 
-	public override bool GetItemInfo( out ItemInfo info )
+	public override ItemInfo? GetItemInfo()
 	{
 		Id = WeaponId;
 
-		info = new ItemInfo
+		return new ItemInfo
 		{
 			Name = ClassName,
 			Ammo1 = "uranium",
@@ -128,8 +128,6 @@ public class Egon : BasePlayerWeapon
 			Flags = 0,
 			Weight = WeaponWeight
 		};
-
-		return true;
 	}
 
 	private bool HasAmmo => Player.AmmoUranium > 0;

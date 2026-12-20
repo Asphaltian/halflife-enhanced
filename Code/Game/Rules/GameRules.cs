@@ -1,3 +1,4 @@
+using System;
 using GoldSrc;
 
 namespace HalfLife;
@@ -28,6 +29,12 @@ public enum RuleCode
 	PlayerDropAmmoNo
 }
 
+[AttributeUsage( AttributeTargets.Class, Inherited = false )]
+public sealed class GameModeAttribute( string name ) : Attribute
+{
+	public string Name { get; } = name;
+}
+
 public abstract class GameRules
 {
 	protected Server Server { get; }
@@ -41,6 +48,9 @@ public abstract class GameRules
 	{
 		server.ServerCommand( "exec game.cfg\n" );
 		server.ServerExecute();
+
+		if ( InstallGameMode( server ) is { } gameMode )
+			return gameMode;
 
 		if ( !server.Deathmatch )
 		{
@@ -64,6 +74,28 @@ public abstract class GameRules
 		return new HalfLifeMultiplay( server );
 	}
 
+	private static GameRules InstallGameMode( Server server )
+	{
+		var name = Cvar.GetString( "mp_gamemode" );
+
+		if ( string.IsNullOrEmpty( name ) )
+			return null;
+
+		foreach ( var (type, attribute) in Game.TypeLibrary.GetTypesWithAttribute<GameModeAttribute>() )
+		{
+			if ( !attribute.Name.Equals( name, StringComparison.OrdinalIgnoreCase ) )
+				continue;
+
+			HalfLifeDll.Teamplay = type.TargetType.IsAssignableTo( typeof( HalfLifeTeamplay ) );
+
+			return type.Create<GameRules>( [server] );
+		}
+
+		Con.Printf( $"Unknown game mode: {name}\n" );
+
+		return null;
+	}
+
 	public virtual void RefreshSkillData()
 	{
 		var skill = (int)Cvar.GetFloat( "skill" );
@@ -83,7 +115,7 @@ public abstract class GameRules
 	}
 
 	public abstract void Think();
-	public abstract bool ClientConnected( Edict entity, string name, string address, ref string rejectReason );
+	public abstract string ClientConnected( Edict entity, string name, string address );
 	public abstract void ClientDisconnected( Edict client );
 	public abstract bool IsAllowedToSpawn( BaseEntity entity );
 	public abstract bool AllowFlashlight();
@@ -194,7 +226,7 @@ public class HalfLifeRules : GameRules
 	}
 
 	public override void Think() { }
-	public override bool ClientConnected( Edict entity, string name, string address, ref string rejectReason ) => true;
+	public override string ClientConnected( Edict entity, string name, string address ) => null;
 	public override void ClientDisconnected( Edict client ) { }
 	public override bool IsAllowedToSpawn( BaseEntity entity ) => true;
 	public override bool AllowFlashlight() => true;

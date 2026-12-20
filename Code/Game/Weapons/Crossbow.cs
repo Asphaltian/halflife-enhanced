@@ -239,9 +239,9 @@ public class Crossbow : BasePlayerWeapon
 		_crossbow2 = PrecacheEvent( 1, "events/crossbow2.sc" );
 	}
 
-	public override bool GetItemInfo( out ItemInfo info )
+	public override ItemInfo? GetItemInfo()
 	{
-		info = new ItemInfo
+		return new ItemInfo
 		{
 			Name = ClassName,
 			Ammo1 = "bolts",
@@ -255,8 +255,6 @@ public class Crossbow : BasePlayerWeapon
 			Flags = 0,
 			Weight = WeaponWeight
 		};
-
-		return true;
 	}
 
 	public override bool Deploy()

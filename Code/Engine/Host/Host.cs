@@ -77,6 +77,9 @@ public static partial class Host
 		}
 
 		Cmd.Execute();
+
+		if ( Server.Current is { Active: true } )
+			Workshop.CheckScripts();
 	}
 
 	public static void Disconnect()
@@ -201,6 +204,8 @@ public static partial class Host
 			}
 
 			await Server.MountContent();
+
+			Workshop.HostMap();
 
 			if ( !Server.IsMapValid( mapName ) )
 			{

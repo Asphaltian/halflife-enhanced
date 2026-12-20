@@ -562,6 +562,8 @@ partial class BaseMonster
 
 		Remember( MemoryKilled );
 
+		Plugin.Run( x => x.MonsterKilled( this, attacker ) );
+
 		Sound.Emit( this, SoundChannel.Weapon, "common/null.wav", 1f, Server.AttenuationNormal );
 
 		IdealMonsterState = MonsterState.Dead;
@@ -849,7 +851,7 @@ partial class BaseMonster
 		return dot > FieldOfView;
 	}
 
-	public override void TraceAttack( BaseEntity attacker, float damage, Vector3 direction, in Trace trace, int damageType )
+	public override void TraceAttack( BaseEntity attacker, float damage, Vector3 direction, Trace trace, int damageType )
 	{
 		if ( DamageMode == DamageNo )
 			return;

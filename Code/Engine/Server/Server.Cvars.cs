@@ -252,6 +252,14 @@ partial class Server
 
 	public static string LoadMountText( string fileName )
 	{
+		if ( Addons.ReadText( fileName ) is { } addonText )
+			return addonText;
+
+		return LoadGameText( fileName );
+	}
+
+	public static string LoadGameText( string fileName )
+	{
 		var task = FindMountPath( fileName ) is { } path ? MountUtility.FindLoader( path )?.GetOrCreate() : null;
 
 		return task is { IsCompletedSuccessfully: true } && task.Result is string text ? text : ReadOverlayText( fileName );

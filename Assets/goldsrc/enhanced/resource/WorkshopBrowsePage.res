@@ -1,0 +1,87 @@
+"Resource/WorkshopBrowsePage.res"
+{
+	"Search"
+	{
+		"ControlName"		"TextEntry"
+		"fieldName"		"Search"
+		"xpos"		"8"
+		"ypos"		"8"
+		"wide"		"280"
+		"tall"		"24"
+		"autoResize"		"0"
+		"pinCorner"		"0"
+		"visible"		"1"
+		"enabled"		"1"
+		"tabPosition"		"1"
+		"editable"		"1"
+		"maxchars"		"-1"
+		"unicode"		"1"
+	}
+
+	"Type"
+	{
+		"ControlName"		"ComboBox"
+		"fieldName"		"Type"
+		"xpos"		"296"
+		"ypos"		"8"
+		"wide"		"152"
+		"tall"		"24"
+		"autoResize"		"0"
+		"pinCorner"		"0"
+		"visible"		"1"
+		"enabled"		"1"
+		"tabPosition"		"2"
+		"editable"		"0"
+		"maxchars"		"-1"
+	}
+
+	"Sort"
+	{
+		"ControlName"		"ComboBox"
+		"fieldName"		"Sort"
+		"xpos"		"456"
+		"ypos"		"8"
+		"wide"		"152"
+		"tall"		"24"
+		"autoResize"		"0"
+		"pinCorner"		"0"
+		"visible"		"1"
+		"enabled"		"1"
+		"tabPosition"		"3"
+		"editable"		"0"
+		"maxchars"		"-1"
+	}
+
+	"ListyList"
+	{
+		"ControlName"		"PanelListPanel"
+		"fieldName"		"ListyList"
+		"xpos"		"0"
+		"ypos"		"40"
+		"wide"		"624"
+		"tall"		"424"
+		"autoResize"		"3"
+		"pinCorner"		"0"
+		"visible"		"1"
+		"enabled"		"1"
+		"tabPosition"		"4"
+	}
+
+	"EmptyLabel"
+	{
+		"ControlName"		"Label"
+		"fieldName"		"EmptyLabel"
+		"xpos"		"16"
+		"ypos"		"56"
+		"zpos"		"1"
+		"wide"		"580"
+		"tall"		"48"
+		"autoResize"		"1"
+		"pinCorner"		"0"
+		"visible"		"0"
+		"enabled"		"1"
+		"tabPosition"		"0"
+		"textAlignment"		"north-west"
+		"wrap"		"1"
+	}
+}

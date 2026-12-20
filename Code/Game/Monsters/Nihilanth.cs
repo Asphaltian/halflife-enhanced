@@ -869,7 +869,7 @@ public class Nihilanth : BaseMonster
 		return false;
 	}
 
-	public override void TraceAttack( BaseEntity attacker, float damage, Vector3 direction, in Trace trace, int damageType )
+	public override void TraceAttack( BaseEntity attacker, float damage, Vector3 direction, Trace trace, int damageType )
 	{
 		if ( _irritation == 3 )
 			_irritation = 2;

@@ -117,7 +117,7 @@ public class RpgRocket : Grenade
 		ExplodeTouch( other );
 	}
 
-	public override void Explode( in Trace trace, int damageType )
+	public override void Explode( Trace trace, int damageType )
 	{
 		Sound.Stop( this, SoundChannel.Voice, "weapons/rocket1.wav" );
 
@@ -344,11 +344,11 @@ public class Rpg : BasePlayerWeapon
 		_rpg = PrecacheEvent( 1, "events/rpg.sc" );
 	}
 
-	public override bool GetItemInfo( out ItemInfo info )
+	public override ItemInfo? GetItemInfo()
 	{
 		Id = WeaponId;
 
-		info = new ItemInfo
+		return new ItemInfo
 		{
 			Name = ClassName,
 			Ammo1 = "rockets",
@@ -362,8 +362,6 @@ public class Rpg : BasePlayerWeapon
 			Flags = ItemFlags.NoAutoSwitchTo,
 			Weight = WeaponWeight
 		};
-
-		return true;
 	}
 
 	public override bool AddToPlayer( Player player )

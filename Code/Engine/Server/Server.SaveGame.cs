@@ -6,7 +6,8 @@ namespace GoldSrc;
 partial class Server
 {
 	private const int SaveFileHeader = 0x5641534a;
-	private const int SaveGameVersion = 2;
+	private const int SaveGameVersion = 3;
+	private const int SaveGameVersionNoCampaign = 2;
 	private const int SaveGameVersionNoDecals = 1;
 	private const string SaveDirectory = "SAVE/";
 
@@ -199,6 +200,7 @@ partial class Server
 		writer.Write( DateTime.UtcNow.Ticks );
 		writer.Write( header.MapName );
 		writer.Write( header.Comment );
+		writer.Write( Workshop.CurrentCampaign?.Key ?? "" );
 		writer.Write( header.MapCount );
 
 		WriteBlocks( writer, globalState );
@@ -224,22 +226,21 @@ partial class Server
 		using var stream = FileSystem.Data.OpenRead( name );
 		using var reader = new BinaryReader( stream );
 
-		if ( reader.ReadInt32() != SaveFileHeader )
+		if ( !ReadSaveHeader( reader, out var version, out _ ) )
 			return null;
 
-		var version = reader.ReadInt32();
+		var mapName = reader.ReadString();
+		var comment = reader.ReadString();
 
-		if ( version is not (SaveGameVersion or SaveGameVersionNoDecals) )
+		if ( !Workshop.LoadCampaign( ReadCampaign( reader, version ) ) )
 			return null;
-
-		reader.ReadInt64();
 
 		_saveDirectory.Clear();
 
 		var header = new GameHeader
 		{
-			MapName = reader.ReadString(),
-			Comment = reader.ReadString(),
+			MapName = mapName,
+			Comment = comment,
 			MapCount = reader.ReadInt32()
 		};
 
@@ -252,6 +253,29 @@ partial class Server
 		}
 
 		return header;
+	}
+
+	private static bool ReadSaveHeader( BinaryReader reader, out int version, out long time )
+	{
+		version = 0;
+		time = 0;
+
+		if ( reader.BaseStream.Length < 16 || reader.ReadInt32() != SaveFileHeader )
+			return false;
+
+		version = reader.ReadInt32();
+
+		if ( version is not (SaveGameVersion or SaveGameVersionNoCampaign or SaveGameVersionNoDecals) )
+			return false;
+
+		time = reader.ReadInt64();
+
+		return true;
+	}
+
+	private static string ReadCampaign( BinaryReader reader, int version )
+	{
+		return version == SaveGameVersion && reader.ReadString() is { Length: > 0 } campaign ? campaign : null;
 	}
 
 	public string LatestSaveGame()
@@ -280,21 +304,23 @@ partial class Server
 
 	public static bool SaveGameExists( string file ) => FileSystem.Data.FileExists( $"{SaveDirectory}{file}" );
 
-	public static bool SaveReadNameAndComment( string file, out string mapName, out string comment, out DateTime time )
+	public static bool SaveReadNameAndComment( string file, out string mapName, out string comment, out DateTime time, out string campaign )
 	{
 		mapName = null;
 		comment = null;
 		time = default;
+		campaign = null;
 
 		using var stream = FileSystem.Data.OpenRead( $"{SaveDirectory}{file}" );
 		using var reader = new BinaryReader( stream );
 
-		if ( stream.Length < 16 || reader.ReadInt32() != SaveFileHeader || reader.ReadInt32() is not (SaveGameVersion or SaveGameVersionNoDecals) )
+		if ( !ReadSaveHeader( reader, out var version, out var ticks ) )
 			return false;
 
-		time = new DateTime( reader.ReadInt64(), DateTimeKind.Utc );
+		time = new DateTime( ticks, DateTimeKind.Utc );
 		mapName = reader.ReadString();
 		comment = reader.ReadString();
+		campaign = ReadCampaign( reader, version );
 
 		return mapName.Length > 0 && comment.Length > 0;
 	}
@@ -304,10 +330,7 @@ partial class Server
 		using var stream = FileSystem.Data.OpenRead( name );
 		using var reader = new BinaryReader( stream );
 
-		if ( stream.Length < 16 || reader.ReadInt32() != SaveFileHeader || reader.ReadInt32() is not (SaveGameVersion or SaveGameVersionNoDecals) )
-			return 0;
-
-		return reader.ReadInt64();
+		return ReadSaveHeader( reader, out _, out var time ) ? time : 0;
 	}
 
 	private static void WriteSaveData( BinaryWriter writer, SaveRestoreData data )

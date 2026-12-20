@@ -157,7 +157,7 @@ public class Breakable : BaseDelay
 		BreakableUse();
 	}
 
-	public override void TraceAttack( BaseEntity attacker, float damage, Vector3 direction, in Trace trace, int damageType )
+	public override void TraceAttack( BaseEntity attacker, float damage, Vector3 direction, Trace trace, int damageType )
 	{
 		if ( Server.RandomLong( 0, 1 ) != 0 )
 		{

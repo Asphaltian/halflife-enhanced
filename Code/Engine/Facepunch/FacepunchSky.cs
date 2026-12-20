@@ -16,6 +16,16 @@ public static class FacepunchSky
 	private static SceneFile _scene;
 	private static List<Material> _materials;
 
+	private static Texture LoadCube( string name )
+	{
+		return Material.Load( $"{CubeDirectory}/{name}.vmat" )?.GetTexture( "g_tSkyTexture" ) is { IsError: false, Width: > 1 } cube ? cube : null;
+	}
+
+	internal static (byte[] Pixels, int Width, int Height) LoadSide( string name, string side )
+	{
+		return Server.UsingFacepunchMount && LoadCube( name ) is { } cube ? ReadSide( cube, side ) : default;
+	}
+
 	public static void Clear()
 	{
 		_name = null;
@@ -29,14 +39,19 @@ public static class FacepunchSky
 		if ( name == _name && _scene is not null )
 			return _scene;
 
-		if ( Material.Load( $"{CubeDirectory}/{name}.vmat" ) is not { } material || material.GetTexture( "g_tSkyTexture" ) is not { IsError: false, Width: > 1 } cube )
+		if ( LoadCube( name ) is not { } cube )
 			return null;
 
 		_materials = [];
 		_model = SkyModel.Create( $"{ModelDirectory}/{name}.vmdl", side => ReadSide( cube, side ), _materials );
 		_name = name;
 
-		return _scene = new SceneFile
+		return _scene = CreateScene( _model );
+	}
+
+	public static SceneFile CreateScene( Sandbox.Model model )
+	{
+		return new SceneFile
 		{
 			Id = Guid.NewGuid(),
 			GameObjects =
@@ -50,7 +65,7 @@ public static class FacepunchSky
 					{
 						["__type"] = "Sandbox.ModelRenderer",
 						["__guid"] = Guid.NewGuid(),
-						["Model"] = _model.Name
+						["Model"] = model.Name
 					} )
 				}
 			]

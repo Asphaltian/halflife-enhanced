@@ -11,20 +11,9 @@ partial class HalfLifeClientDll
 
 	private GameObject _weaponObjects;
 	private Player _player;
-	private Glock _glock;
-	private Crowbar _crowbar;
 	private Python _python;
-	private Mp5 _mp5;
-	private Crossbow _crossbow;
-	private Shotgun _shotgun;
-	private Rpg _rpg;
-	private Gauss _gauss;
-	private Egon _egon;
-	private HornetGun _hornetGun;
-	private HandGrenade _handGrenade;
-	private Satchel _satchel;
 	private Tripmine _tripmine;
-	private Squeak _snark;
+	private List<TypeDescription> _addonWeapons = [];
 
 	private LocalState _finalState;
 	private int _currentAnim;
@@ -48,8 +37,11 @@ partial class HalfLifeClientDll
 
 	private T PrepEntity<T>( Player weaponOwner ) where T : BaseEntity, new()
 	{
-		var entity = _weaponObjects.AddComponent<T>();
+		return (T)PrepEntity( _weaponObjects.AddComponent<T>(), weaponOwner );
+	}
 
+	private BaseEntity PrepEntity( BaseEntity entity, Player weaponOwner )
+	{
 		entity.ClientSide = true;
 
 		entity.Precache();
@@ -59,9 +51,8 @@ partial class HalfLifeClientDll
 		{
 			weapon.Player = weaponOwner;
 
-			weapon.GetItemInfo( out var info );
-
-			_weapons[info.Id] = weapon;
+			if ( weapon.GetItemInfo() is { } info )
+				_weapons[info.Id] = weapon;
 		}
 
 		return entity;
@@ -82,20 +73,46 @@ partial class HalfLifeClientDll
 
 		_player = PrepEntity<Player>( null );
 
-		_glock = PrepEntity<Glock>( _player );
-		_crowbar = PrepEntity<Crowbar>( _player );
+		PrepEntity<Glock>( _player );
+		PrepEntity<Crowbar>( _player );
 		_python = PrepEntity<Python>( _player );
-		_mp5 = PrepEntity<Mp5>( _player );
-		_crossbow = PrepEntity<Crossbow>( _player );
-		_shotgun = PrepEntity<Shotgun>( _player );
-		_rpg = PrepEntity<Rpg>( _player );
-		_gauss = PrepEntity<Gauss>( _player );
-		_egon = PrepEntity<Egon>( _player );
-		_hornetGun = PrepEntity<HornetGun>( _player );
-		_handGrenade = PrepEntity<HandGrenade>( _player );
-		_satchel = PrepEntity<Satchel>( _player );
+		PrepEntity<Mp5>( _player );
+		PrepEntity<Crossbow>( _player );
+		PrepEntity<Shotgun>( _player );
+		PrepEntity<Rpg>( _player );
+		PrepEntity<Gauss>( _player );
+		PrepEntity<Egon>( _player );
+		PrepEntity<HornetGun>( _player );
+		PrepEntity<HandGrenade>( _player );
+		PrepEntity<Satchel>( _player );
 		_tripmine = PrepEntity<Tripmine>( _player );
-		_snark = PrepEntity<Squeak>( _player );
+		PrepEntity<Squeak>( _player );
+
+		foreach ( var type in _addonWeapons )
+		{
+			var entity = (BaseEntity)_weaponObjects.Components.Create( type );
+
+			try
+			{
+				PrepEntity( entity, _player );
+			}
+			catch ( Exception exception ) when ( Plugin.IsAddonError( entity, exception ) )
+			{
+			}
+		}
+	}
+
+	private void FindAddonWeapons()
+	{
+		var types = Plugin.FindClasses<BasePlayerWeapon>().Select( x => x.Type ).ToList();
+
+		if ( types.SequenceEqual( _addonWeapons ) )
+			return;
+
+		_addonWeapons = types;
+
+		_weaponObjects?.Destroy();
+		_weaponObjects = null;
 	}
 
 	public void SendWeaponAnim( int animation, int body, bool force )
@@ -124,28 +141,6 @@ partial class HalfLifeClientDll
 		Engine.PlaybackEvent( flags, eventIndex, delay, _finalState.PlayerState.Origin, LastViewAngles, fparam1, fparam2, iparam1, iparam2, bparam1, bparam2 );
 	}
 
-	private BasePlayerWeapon PredictedWeapon( int id )
-	{
-		return id switch
-		{
-			HalfLife.Crowbar.WeaponId => _crowbar,
-			HalfLife.Glock.WeaponId => _glock,
-			HalfLife.Python.WeaponId => _python,
-			HalfLife.Mp5.WeaponId => _mp5,
-			HalfLife.Crossbow.WeaponId => _crossbow,
-			HalfLife.Shotgun.WeaponId => _shotgun,
-			HalfLife.Rpg.WeaponId => _rpg,
-			HalfLife.Gauss.WeaponId => _gauss,
-			HalfLife.Egon.WeaponId => _egon,
-			HalfLife.HornetGun.WeaponId => _hornetGun,
-			HalfLife.HandGrenade.WeaponId => _handGrenade,
-			HalfLife.Satchel.WeaponId => _satchel,
-			HalfLife.Tripmine.WeaponId => _tripmine,
-			HalfLife.Squeak.WeaponId => _snark,
-			_ => null
-		};
-	}
-
 	private static float Decrement( float value, int msec, double minimum )
 	{
 		value = (float)(value - (msec / 1000.0));
@@ -160,7 +155,7 @@ partial class HalfLifeClientDll
 		Globals.Time = (float)time;
 
 		var player = _player;
-		var weapon = PredictedWeapon( from.Client.Id );
+		var weapon = _weapons[from.Client.Id];
 
 		_finalState = to;
 
@@ -253,7 +248,7 @@ partial class HalfLifeClientDll
 		if ( player.DeadFlag != DeadDiscardBody + 1 && _hud.Health.Health > 0 && player.ViewModelIndex != 0 && User1 == 0 )
 		{
 			if ( player.NextAttack <= 0f )
-				weapon.ItemPostFrame();
+				weapon.PostFrame();
 		}
 
 		to.Client.Id = from.Client.Id;

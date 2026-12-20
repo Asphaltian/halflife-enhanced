@@ -84,7 +84,7 @@ public class GMan : BaseMonster
 		return true;
 	}
 
-	public override void TraceAttack( BaseEntity attacker, float damage, Vector3 direction, in Trace trace, int damageType )
+	public override void TraceAttack( BaseEntity attacker, float damage, Vector3 direction, Trace trace, int damageType )
 	{
 		Util.Ricochet( trace.EndPos, 1f );
 		Combat.AddMultiDamage( attacker, this, damage, damageType );

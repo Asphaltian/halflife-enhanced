@@ -282,7 +282,7 @@ public class ISlave : SquadMonster
 		return base.TakeDamage( inflictor, attacker, damage, damageType );
 	}
 
-	public override void TraceAttack( BaseEntity attacker, float damage, Vector3 direction, in Trace trace, int damageType )
+	public override void TraceAttack( BaseEntity attacker, float damage, Vector3 direction, Trace trace, int damageType )
 	{
 		if ( (damageType & DamageShock) != 0 )
 			return;

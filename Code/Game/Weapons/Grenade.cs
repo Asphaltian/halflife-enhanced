@@ -29,7 +29,7 @@ public class Grenade : BaseMonster
 		Explode( trace, DamageBlast );
 	}
 
-	public virtual void Explode( in Trace trace, int damageType )
+	public virtual void Explode( Trace trace, int damageType )
 	{
 		ModelName = null;
 		Solid = Solid.Not;

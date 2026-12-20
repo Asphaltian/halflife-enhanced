@@ -15,9 +15,10 @@ class PicTextureLoader( Wad wad, string lumpName ) : ResourceLoader<HalfLifeMoun
 {
 	private const byte TransparentIndex = 255;
 
-	protected override object Load()
+	protected override object Load() => Create( wad.GetLumpData( lumpName ) );
+
+	public static Texture Create( byte[] data )
 	{
-		var data = wad.GetLumpData( lumpName );
 		var width = System.BitConverter.ToInt32( data, 0 );
 		var height = System.BitConverter.ToInt32( data, 4 );
 		var palette = 8 + (width * height) + 2;
@@ -51,9 +52,11 @@ class TgaTextureLoader( string filePath ) : ResourceLoader<HalfLifeMount>
 	private const int TypeRgbRle = 10;
 	private const int MaxBufferSize = 0x100000;
 
-	protected override object Load()
+	protected override object Load() => Create( Host.ReadFile( filePath ) );
+
+	public static Texture Create( byte[] data )
 	{
-		var (pixels, width, height) = Decode( Host.ReadFile( filePath ) );
+		var (pixels, width, height) = Decode( data );
 		if ( pixels is null )
 			return null;
 

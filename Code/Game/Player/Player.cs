@@ -337,6 +337,7 @@ public partial class Player : BaseMonster
 		NextChatTime = Server.Globals.Time;
 
 		HalfLifeDll.GameRules.PlayerSpawn( this );
+		Plugin.Run( x => x.PlayerSpawn( this ) );
 	}
 
 	public override void Precache()

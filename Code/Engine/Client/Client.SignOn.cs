@@ -1,5 +1,6 @@
 using System;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace GoldSrc;
@@ -80,6 +81,9 @@ partial class Client
 	private int _serverCrc;
 	private int _mapCrc;
 	private bool _checkCrcs;
+	private string _serverDirectories = "";
+	private Task _serverContent;
+	private CancellationTokenSource _serverContentCancel;
 	private int _maxClients;
 	private int _maxEdicts;
 	private string _levelName = "";
@@ -289,6 +293,8 @@ partial class Client
 		_checkCrcs = false;
 		_state = ClientState.Connected;
 
+		CancelServerContent();
+
 		_netchan.Clear();
 		_netchan.Message.Clear();
 		_netchan.Message.WriteByte( Server.StringCommand );
@@ -336,6 +342,7 @@ partial class Client
 		_signon = 0;
 		_checkCrcs = false;
 
+		CancelServerContent();
 		ClearState();
 
 		_netchan.Clear();
@@ -510,6 +517,7 @@ partial class Client
 
 		_demoServerCount = _serverCount;
 		_state = ClientState.Connected;
+		_serverDirectories = "";
 
 		BeginDemoStartup();
 
@@ -521,16 +529,45 @@ partial class Client
 
 		_checkCrcs = true;
 
-		_ = LoadMap( _levelName );
+		CancelServerContent();
 	}
 
-	private static async Task LoadMap( string levelName )
+	private void CancelServerContent()
 	{
+		_serverContentCancel?.Cancel();
+		_serverContentCancel = null;
+		_serverContent = null;
+	}
+
+	private bool ServerContentLoaded()
+	{
+		if ( _serverContent is null )
+		{
+			_serverContentCancel = new CancellationTokenSource();
+			_serverContent = LoadServerContent( _serverContentCancel.Token );
+		}
+
+		return _serverContent.IsCompleted;
+	}
+
+	private async Task LoadServerContent( CancellationToken token )
+	{
+		var revision = Addons.Revision;
+
+		await Workshop.MountServerDirectories( _serverDirectories, token );
+
+		if ( revision != Addons.Revision )
+		{
+			Sound.ServerCount = _serverCount;
+
+			_clientDll.VidInit();
+		}
+
 		var loading = Host.BeginLoading();
 
 		try
 		{
-			await Server.LoadMapFile( levelName );
+			await Server.LoadMapFile( _levelName );
 		}
 		finally
 		{
@@ -592,12 +629,9 @@ partial class Client
 
 	private void ParseSendExtraInfo( MessageReader message )
 	{
-		var fallback = message.ReadString();
+		_serverDirectories = message.ReadString();
 
 		message.ReadByte();
-
-		if ( fallback.Length != 0 )
-			throw new NotSupportedException( "fallback game directory is not ported" );
 	}
 
 	private static void ParseDeltaDescription( MessageReader message )

@@ -124,17 +124,31 @@ partial class Client
 		_ = Restart( reload );
 	}
 
+	public static void FlushContent()
+	{
+		Current?.ClearContent();
+
+		ModelCache.Clear();
+		DecalWad.Clear();
+		Facepunch.FacepunchMap.Clear();
+		Facepunch.FacepunchSky.Clear();
+		Facepunch.FacepunchMaterials.Clear();
+		Facepunch.FacepunchTextures.Clear();
+		Facepunch.FacepunchSurfaces.Clear();
+		GameUI.PlayerModelImage.Clear();
+	}
+
 	private void ClearContent()
 	{
 		Sound?.Shutdown();
 		Sound = new SoundEngine();
 
-		ModelCache.Clear();
-		Facepunch.FacepunchMap.Clear();
-		Facepunch.FacepunchSky.Clear();
-		Facepunch.FacepunchMaterials.Clear();
-		Facepunch.FacepunchTextures.Clear();
+		TextMessageInit();
 
+		_gameUi?.Vgui.AddAddonLocalizationFiles();
+
+		_pausePic = null;
+		_loadingPic = null;
 		_muzzleFlash = null;
 		_rocketFlareSprite = null;
 		_ricochetSprite = null;
@@ -144,7 +158,8 @@ partial class Client
 	{
 		Host.Disconnect();
 		Server.SetGameDirectory();
-		Current?.ClearContent();
+		Addons.Clear();
+		FlushContent();
 
 		if ( !Server.UsingFacepunchMount && (Gamma != _uploadGamma || TexGamma != _uploadTexGamma) && Sandbox.Mounting.Directory.Get( Server.MountIdent ) is { } mount )
 		{

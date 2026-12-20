@@ -25,6 +25,10 @@ public sealed class PanelListPanel : Panel
 
 	public int ItemCount => _dataItems.Count;
 
+	public int ItemBuffer { get; init; }
+
+	public bool IsScrolledToEnd => _vbar.Value + Tall >= ComputeVPixelsNeeded();
+
 	public Panel GetItem( int index ) => index >= 0 && index < _dataItems.Count ? _dataItems[index] : null;
 
 	private int ComputeVPixelsNeeded()
@@ -32,7 +36,7 @@ public sealed class PanelListPanel : Panel
 		var pixels = 0;
 
 		foreach ( var item in _dataItems )
-			pixels += item.Tall;
+			pixels += item.Tall + Scaled( ItemBuffer );
 
 		return pixels + Scaled( 5 );
 	}
@@ -97,7 +101,7 @@ public sealed class PanelListPanel : Panel
 
 			item.SetBounds( Scaled( 8 ), y, wide - Scaled( 36 ), height );
 
-			y += height;
+			y += height + Scaled( ItemBuffer );
 		}
 	}
 

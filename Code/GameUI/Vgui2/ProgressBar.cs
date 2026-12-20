@@ -24,6 +24,39 @@ public class ProgressBar : Panel
 		_progress = progress >= 0f && progress <= 1f ? progress : progress > 1f ? 1f : 0f;
 	}
 
+	public static string TimeRemaining( Vgui vgui, float startTime, float progress, float lastUpdateTime, bool addRemaining )
+	{
+		var elapsed = lastUpdateTime - startTime;
+		var remaining = (elapsed / progress) - elapsed;
+
+		if ( !float.IsFinite( remaining ) )
+			return null;
+
+		var seconds = (int)remaining;
+
+		if ( seconds == 0 && remaining > 0f )
+			seconds = 1;
+
+		var minutes = 0;
+
+		if ( seconds > 59 )
+		{
+			minutes = seconds / 60;
+			seconds %= 60;
+		}
+
+		if ( minutes == 0 && seconds < 1 )
+			return null;
+
+		var suffix = addRemaining ? "Remaining" : "";
+		var second = seconds == 1 ? "Second" : "Seconds";
+
+		if ( minutes == 0 )
+			return vgui.Localize( $"#vgui_TimeLeft{second}{suffix}" ).Replace( "%s1", $"{seconds}" );
+
+		return vgui.Localize( $"#vgui_TimeLeft{(minutes == 1 ? "Minute" : "Minutes")}{second}{suffix}" ).Replace( "%s1", $"{minutes}" ).Replace( "%s2", $"{seconds}" );
+	}
+
 	public void SetSegmentInfo( int gap, int wide )
 	{
 		_segmentGap = gap;

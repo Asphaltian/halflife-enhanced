@@ -70,11 +70,11 @@ public class Mp5 : BasePlayerWeapon
 		_fireMp52 = PrecacheEvent( 1, "events/mp52.sc" );
 	}
 
-	public override bool GetItemInfo( out ItemInfo info )
+	public override ItemInfo? GetItemInfo()
 	{
 		Id = WeaponId;
 
-		info = new ItemInfo
+		return new ItemInfo
 		{
 			Name = ClassName,
 			Ammo1 = "9mm",
@@ -88,8 +88,6 @@ public class Mp5 : BasePlayerWeapon
 			Id = WeaponId,
 			Weight = WeaponWeight
 		};
-
-		return true;
 	}
 
 	public override bool AddToPlayer( Player player )

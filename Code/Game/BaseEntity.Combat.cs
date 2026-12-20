@@ -113,7 +113,7 @@ partial class BaseEntity
 		return trace.Fraction == 1f;
 	}
 
-	public virtual void TraceAttack( BaseEntity attacker, float damage, Vector3 direction, in Trace trace, int damageType )
+	public virtual void TraceAttack( BaseEntity attacker, float damage, Vector3 direction, Trace trace, int damageType )
 	{
 		var origin = trace.EndPos - (direction * 4f);
 
@@ -131,7 +131,7 @@ partial class BaseEntity
 		}
 	}
 
-	public virtual void TraceBleed( float damage, Vector3 direction, in Trace trace, int damageType )
+	public virtual void TraceBleed( float damage, Vector3 direction, Trace trace, int damageType )
 	{
 		if ( BloodColor == DontBleed )
 			return;

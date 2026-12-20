@@ -149,6 +149,7 @@ public sealed class Vgui
 	public const string SchemeFile = "resource/TrackerScheme.res";
 	private const int MaxTokenNameLength = 128;
 	private const int MaxTokenValueLength = 2048;
+	private const string EnglishSuffix = "_english.txt";
 
 	private readonly Queue<(Panel Target, Message Message, Panel From)> _messages = [];
 	private readonly Queue<(Panel Target, Message Message, Panel From)> _secondaryMessages = [];
@@ -188,8 +189,23 @@ public sealed class Vgui
 		Surface = new Surface( this );
 		Input = new Input( this );
 
-		foreach ( var file in new[] { "resource/valve_english.txt", "resource/gameui_english.txt", "resource/vgui_english.txt" } )
+		foreach ( var file in new[] { "resource/valve_english.txt", "resource/gameui_english.txt", "resource/vgui_english.txt", "resource/workshop_english.txt" } )
 			AddLocalizationFile( file );
+
+		AddAddonLocalizationFiles();
+	}
+
+	public void AddAddonLocalizationFiles()
+	{
+		foreach ( var addon in Addons.Mounted.Reverse() )
+		{
+			foreach ( var name in addon.FindFiles( "resource" ).Where( x => x.EndsWith( EnglishSuffix, StringComparison.OrdinalIgnoreCase ) ) )
+			{
+				Con.DPrintf( $"[CWorkshop] Added localization file: resource/{name}\n" );
+
+				AddLocalizationFile( name, addon.ReadText( $"resource/{name}" ) );
+			}
+		}
 	}
 
 	private static string ReadUnicodeToken( string text, ref int position, int maxLength, out bool quoted )
@@ -236,12 +252,14 @@ public sealed class Vgui
 		return token.ToString();
 	}
 
-	public void AddLocalizationFile( string fileName )
+	public void AddLocalizationFile( string fileName ) => AddLocalizationFile( fileName, Server.LoadGameText( fileName ) );
+
+	private void AddLocalizationFile( string fileName, string text )
 	{
-		if ( Server.LoadMountText( fileName ) is not { } text )
+		if ( text is null )
 			return;
 
-		var english = fileName.Contains( "_english.txt", StringComparison.Ordinal );
+		var english = fileName.Contains( EnglishSuffix, StringComparison.Ordinal );
 		var tokens = false;
 		var position = 0;
 

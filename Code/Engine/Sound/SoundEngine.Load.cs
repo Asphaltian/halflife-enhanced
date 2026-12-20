@@ -35,11 +35,26 @@ partial class SoundEngine
 		return false;
 	}
 
-	private static ResourceLoader FindSoundLoader( string path ) => MountUtility.FindLoader( $"{Server.GetMountPath( path )}{SoundExtension}" );
+	private static string SoundPath( string name ) => name[0] == '/' ? $"sound{name}" : $"sound/{name}";
+
+	private static bool LoadSoundFile( string path, out SoundFile file )
+	{
+		if ( Addons.Find( path, out var addonPath ) is { } addon )
+		{
+			file = addon.LoadSound( addonPath );
+			return true;
+		}
+
+		var loader = MountUtility.FindLoader( $"{Server.GetMountPath( path )}{SoundExtension}" );
+
+		file = loader is null ? null : SoundFile.Load( loader.Path );
+
+		return loader is not null;
+	}
 
 	internal static SoundFile LoadWave( string name )
 	{
-		if ( FindSoundLoader( name[0] == '/' ? $"sound{name}" : $"sound/{name}" ) is not { } loader || SoundFile.Load( loader.Path ) is not { IsValid: true } file )
+		if ( !LoadSoundFile( SoundPath( name ), out var file ) || file is not { IsValid: true } )
 			return null;
 
 		file.Preload();
@@ -65,22 +80,13 @@ partial class SoundEngine
 		if ( sfx.File is { IsValid: true } )
 			return true;
 
-		var path = name[0] == '/' ? $"sound{name}" : $"sound/{name}";
-		var loader = FindSoundLoader( path );
+		var path = SoundPath( name );
 
-		if ( loader is null )
-		{
-			path = name[0] == '/' ? name : $"/{name}";
-			loader = FindSoundLoader( path );
-		}
-
-		if ( loader is null )
+		if ( !LoadSoundFile( path, out var file ) && !LoadSoundFile( path = name[0] == '/' ? name : $"/{name}", out file ) )
 		{
 			Con.DPrintf( $"S_LoadSound: Couldn't load {path}\n" );
 			return false;
 		}
-
-		var file = SoundFile.Load( loader.Path );
 
 		if ( file is null || !file.IsValid )
 		{
