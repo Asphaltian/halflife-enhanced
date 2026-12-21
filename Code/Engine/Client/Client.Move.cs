@@ -39,7 +39,7 @@ partial class Client
 		return _pmove.PlayerTrace( start, end, TraceFlags.StudioIgnore | TraceFlags.GlassIgnore, -1 );
 	}
 
-	public ClientEntity GetLocalPlayer() => GetEntity( _playerNum + 1 );
+	public ClientEntity GetLocalPlayer() => CreateEntity( _playerNum + 1 );
 
 	public void GetMousePosition( out int x, out int y )
 	{

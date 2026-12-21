@@ -9,7 +9,6 @@ public static class AddonTemplate
 		using GoldSrc;
 		using HalfLife;
 
-		// Starts with the map. Save it while playing and it reloads.
 		public class {class} : Plugin
 		{
 			public override void PlayerSpawn( Player player )
@@ -17,7 +16,6 @@ public static class AddonTemplate
 				player.GiveNamedItem( "weapon_crowbar" );
 			}
 
-			// Commands the game doesn't know end up here. Return true if it's yours.
 			public override bool ClientCommand( Player player, string command )
 			{
 				if ( command != "{name}" )

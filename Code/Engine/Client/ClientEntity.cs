@@ -374,7 +374,7 @@ public sealed partial class ClientEntity : Component
 		if ( _renderer is null )
 			return;
 
-		var listed = (Index == 0 && !ClientOwned) || Visible;
+		var listed = client.WorldLoaded && ((Index == 0 && !ClientOwned) || Visible);
 		var blend = !listed || RenderMode == RenderMode.Normal ? 255 : FxBlend();
 
 		var enabled = listed && (ModelIndex != 0 || Model is not null) && blend > 0 && model is not null;

@@ -387,7 +387,17 @@ public static class Workshop
 
 		while ( true )
 		{
-			var result = Game.Scripting.LoadFiles( scripts );
+			ScriptSystem.FileLoadResult result;
+
+			try
+			{
+				result = Game.Scripting.LoadFiles( scripts );
+			}
+			catch ( InvalidOperationException )
+			{
+				Con.Printf( "Add-on scripts won't load until you restart, s&box keeps the last server's scripts\n" );
+				return;
+			}
 
 			if ( result.Success )
 			{

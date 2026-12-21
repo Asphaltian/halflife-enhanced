@@ -345,6 +345,8 @@ public sealed partial class Server : GameObjectSystem<Server>, IHotloadManaged
 
 	public static bool UsingFacepunchMount => MountIdent == FacepunchMountIdent;
 
+	public static bool ContentMounted => Sandbox.Mounting.Directory.Get( MountIdent ) is { IsMounted: true };
+
 	public static async Task MountContent()
 	{
 		if ( !UsingFacepunchMount || Sandbox.Mounting.Directory.Get( FacepunchMountIdent ) is { IsMounted: true } )

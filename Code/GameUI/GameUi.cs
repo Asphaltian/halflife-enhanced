@@ -80,6 +80,23 @@ public sealed class GameUi
 			RestoreFrom( previous );
 	}
 
+	public void ShowFatalError( string text )
+	{
+		_staticPanel.SetVisible( false );
+
+		new FatalErrorBox( Vgui, text, _root ).DoModal( _root );
+	}
+
+	private sealed class FatalErrorBox( Vgui vgui, string text, Panel parent ) : MessageBox( vgui, "Fatal Error", text, parent )
+	{
+		public override void Close()
+		{
+			base.Close();
+
+			Game.Close();
+		}
+	}
+
 	public void ActivateGameUI()
 	{
 		_staticPanel.SetVisible( true );

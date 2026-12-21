@@ -216,7 +216,7 @@ partial class Client
 	{
 		var point = bounds.Center.WithZ( bounds.Mins.z );
 
-		if ( !InLiquid( point ) )
+		if ( _pmove.PhysEnts is not [{ Model: not null }, ..] || !InLiquid( point ) )
 			return null;
 
 		var bottom = bounds.Mins.z;

@@ -47,6 +47,8 @@ partial class Client
 
 	private Bsp.File WorldFile => WorldModel?.File;
 
+	public bool WorldLoaded => _facepunchWorld.Count > 0 || WorldFile is not null;
+
 	public int FindModelIndex( string name )
 	{
 		for ( var i = 1; i < _modelPrecacheCount; i++ )

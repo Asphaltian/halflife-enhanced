@@ -142,6 +142,10 @@ public static class StoreArt
 		{
 			return false;
 		}
+		catch ( InvalidOperationException )
+		{
+			return false;
+		}
 
 		return await GameTask.RunInThreadAsync( () => Decode( page, logo ) );
 	}

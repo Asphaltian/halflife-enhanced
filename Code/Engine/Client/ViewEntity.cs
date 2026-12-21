@@ -70,7 +70,8 @@ public sealed class ViewEntity : Component
 			&& health > 0
 			&& header is not null
 			&& !NoModel
-			&& client.ViewEntityIndex <= client.MaxClients;
+			&& client.ViewEntityIndex <= client.MaxClients
+			&& client.WorldLoaded;
 
 		var renderModel = header is null ? null : client.GetRenderModel( modelIndex );
 

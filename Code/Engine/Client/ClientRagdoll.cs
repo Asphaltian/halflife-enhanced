@@ -223,6 +223,12 @@ public sealed class ClientRagdoll : Component
 	protected override void OnPreRender()
 	{
 		var client = Client.Current;
+
+		_renderer.Enabled = client?.WorldLoaded == true;
+
+		if ( !_renderer.Enabled )
+			return;
+
 		var origin = Origin;
 		var light = client.StudioDynamicLight( _effects, RenderFx.None, _lightMultiplier, origin, _header.Header.Flags );
 		var attributes = _renderer.Attributes;

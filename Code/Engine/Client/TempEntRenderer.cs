@@ -54,7 +54,7 @@ public sealed class TempEntRenderer : Component
 
 		var blend = temp.RenderMode == RenderMode.Normal ? 255 : (int)temp.RenderAmt;
 
-		_renderer.Enabled = blend > 0 && _renderer.Model is not null;
+		_renderer.Enabled = client.WorldLoaded && blend > 0 && _renderer.Model is not null;
 
 		if ( !_renderer.Enabled || model is not SpriteModel )
 			_spriteNextView.Hide();

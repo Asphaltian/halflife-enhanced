@@ -70,6 +70,8 @@ public sealed partial class Client : GameObjectSystem<Client>, ISceneStartup, IS
 	private double _oldTime;
 	private int _intermission;
 	private byte _lightLevel;
+	private Task _contentMount;
+	private string _fatalError;
 	private Vector3 _viewForward;
 	private Vector3 _viewRight;
 	private Vector3 _viewUp;
@@ -166,6 +168,18 @@ public sealed partial class Client : GameObjectSystem<Client>, ISceneStartup, IS
 	{
 		if ( _inert )
 			return;
+
+		if ( !ContentLoaded() )
+		{
+			if ( _fatalError is not null && _state != ClientState.Dedicated )
+			{
+				GameUiActive = true;
+
+				GameUiFrame( false );
+			}
+
+			return;
+		}
 
 		if ( _state == ClientState.Dedicated )
 		{
@@ -316,6 +330,29 @@ public sealed partial class Client : GameObjectSystem<Client>, ISceneStartup, IS
 
 		EmitEntities( server, fraction );
 		UpdateScreen( fraction, teleported );
+	}
+
+	private bool ContentLoaded()
+	{
+		_contentMount ??= Server.MountContent();
+
+		if ( !_contentMount.IsCompleted )
+			return false;
+
+		if ( _fatalError is null && !Server.ContentMounted )
+			SysError( Sandbox.Mounting.Directory.Get( Server.MountIdent ) is { IsInstalled: true } ? "Half-Life is installed but s&box couldn't mount it." : "You need Half-Life installed on Steam to play this." );
+
+		return _fatalError is null;
+	}
+
+	private void SysError( string error )
+	{
+		_fatalError = error;
+
+		Con.Printf( $"FATAL ERROR (shutting down): {error}\n" );
+
+		if ( _state == ClientState.Dedicated )
+			Game.Close();
 	}
 
 	private bool RunTicks( Server server, out bool ran )

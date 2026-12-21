@@ -82,6 +82,12 @@ public static partial class Host
 			Workshop.CheckScripts();
 	}
 
+	public static void DisconnectCommand()
+	{
+		if ( !DeferWhileLoading( "disconnect" ) )
+			Disconnect();
+	}
+
 	public static void Disconnect()
 	{
 		Client.Current?.Disconnect();

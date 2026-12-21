@@ -103,6 +103,9 @@ public sealed class HudSurface : Panel
 
 		foreach ( var draw in Client.HudDraws )
 		{
+			if ( draw.Width <= 0 || draw.Height <= 0 || (draw.Texture is { } texture && (texture.Width <= 0 || texture.Height <= 0)) )
+				continue;
+
 			using var scope = painter.Scope();
 
 			if ( draw.Scissor is { } scissor )
@@ -127,6 +130,9 @@ public sealed class HudSurface : Panel
 			{
 				var (sizeX, offsetX) = SourceAxis( draw.Texture.Width, draw.Width, source.x, source.z );
 				var (sizeY, offsetY) = SourceAxis( draw.Texture.Height, draw.Height, source.y, source.w );
+
+				if ( !(sizeX > 0f) || !(sizeY > 0f) )
+					continue;
 
 				painter.Fill = Fill.Image( draw.Texture, draw.Color, Length.Pixels( sizeX ), Length.Pixels( sizeY ), Length.Pixels( offsetX ), Length.Pixels( offsetY ), BackgroundRepeat.Repeat, draw.Nearest ? FilterMode.Point : FilterMode.Bilinear );
 			}

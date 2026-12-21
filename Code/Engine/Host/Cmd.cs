@@ -234,7 +234,7 @@ public static class Cmd
 
 		if ( Argv( 0 ).Equals( "disconnect", StringComparison.OrdinalIgnoreCase ) )
 		{
-			Host.Disconnect();
+			Host.DisconnectCommand();
 			return;
 		}
 
